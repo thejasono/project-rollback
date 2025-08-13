@@ -1,0 +1,10 @@
+# Required packages for the project
+pandas
+numpy
+cvxpy
+PyPortfolioOpt==1.5.6
+flask
+pytest
+
+# Packages that could not be installed but are required
+# none

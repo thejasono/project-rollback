@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Upload Portfolio Data</title>
+</head>
+<body>
+    <h1>Upload CSV or ZIP for Normalization</h1>
+    {% if error %}
+    <p style="color:red;">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('normalize') }}" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv,.zip" required>
+        <button type="submit">Upload</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,39 @@
+................................                                                                                         [100%]
+======================================================= warnings summary =======================================================
+tests/test_advanced_strategies.py: 1 warning
+tests/test_api_endpoints.py: 2 warnings
+tests/test_efficient_frontier_params.py: 1 warning
+tests/test_mvo_params.py: 1 warning
+tests/test_mvp_params.py: 1 warning
+tests/test_sortino_params.py: 2 warnings
+tests/test_strategies.py: 6 warnings
+tests/test_strategy_integration.py: 4 warnings
+  /root/.pyenv/versions/3.11.12/lib/python3.11/site-packages/scs/__init__.py:83: UserWarning: Converting A to a CSC (compressed sparse column) matrix; may take a while.
+    warn(
+
+tests/test_advanced_strategies.py: 1 warning
+tests/test_api_endpoints.py: 1 warning
+tests/test_black_litterman_params.py: 2 warnings
+tests/test_engine.py: 1 warning
+tests/test_max_sharpe_params.py: 2 warnings
+tests/test_normalizer.py: 1 warning
+tests/test_strategies.py: 3 warnings
+tests/test_strategy_integration.py: 2 warnings
+  /root/.pyenv/versions/3.11.12/lib/python3.11/site-packages/osqp/interface.py:405: PendingDeprecationWarning: The default value of raise_error will change to True in the future.
+    warnings.warn(
+
+tests/test_api_endpoints.py: 2 warnings
+tests/test_efficient_frontier_params.py: 1 warning
+tests/test_mvo_params.py: 1 warning
+tests/test_mvp_params.py: 1 warning
+tests/test_strategies.py: 3 warnings
+tests/test_strategy_integration.py: 3 warnings
+  /root/.pyenv/versions/3.11.12/lib/python3.11/site-packages/scs/__init__.py:113: UserWarning: Converting P to a CSC (compressed sparse column) matrix; may take a while.
+    warn(
+
+tests/test_engine.py::test_run_pipeline
+  /workspace/summerprojectcodex/normalizer.py:18: UserWarning: purchase_date column missing in portfolio; filling with NaT
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+32 passed, 43 warnings in 1.96s

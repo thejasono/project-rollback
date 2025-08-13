@@ -1,0 +1,175 @@
+# optimizer.py
+import os
+from dataclasses import dataclass
+
+import pandas as pd
+from pypfopt import expected_returns, risk_models
+
+from strategies import (
+    optimize_max_sharpe,
+    optimize_mvo,
+    optimize_mvp,
+    generate_efficient_frontier,
+    optimize_risk_parity,
+    optimize_sortino_ratio,
+    optimize_black_litterman,
+)
+
+
+@dataclass
+class OptimizationSettings:
+    """Container for strategy parameters."""
+
+    method: str = "max_sharpe"
+    target_return: float | None = None
+    min_weight: float = 0.0
+    max_weight: float = 1.0
+    risk_free_rate: float = 0.02
+    allow_shorting: bool = False
+    n_points: int = 25
+    downside_threshold: float = 0.0
+    # Parameters for advanced strategies
+    market_weights: pd.Series | None = None
+    views: pd.DataFrame | None = None
+    confidences: pd.Series | None = None
+
+
+def optimize_portfolio(mu, S, settings: OptimizationSettings | None = None):
+    """Route to the appropriate optimization strategy."""
+    if settings is None:
+        settings = OptimizationSettings()
+
+    method = settings.method
+
+    if method == "max_sharpe":
+        return optimize_max_sharpe(mu, S, risk_free_rate=settings.risk_free_rate)
+    if method == "mvo":
+        return optimize_mvo(
+            mu,
+            S,
+            target_return=settings.target_return,
+            min_weight=settings.min_weight,
+            max_weight=settings.max_weight,
+            allow_shorting=settings.allow_shorting,
+        )
+    if method == "mvp":
+        return optimize_mvp(
+            S,
+            min_weight=settings.min_weight,
+            max_weight=settings.max_weight,
+            allow_shorting=settings.allow_shorting,
+        )
+    if method == "efficient_frontier":
+        return generate_efficient_frontier(
+            mu,
+            S,
+            n_points=settings.n_points,
+            min_weight=settings.min_weight,
+            max_weight=settings.max_weight,
+            allow_shorting=settings.allow_shorting,
+        )
+    if method == "risk_parity":
+        return optimize_risk_parity(
+            S,
+            min_weight=settings.min_weight,
+            max_weight=settings.max_weight,
+        )
+    if method == "sortino":
+        return optimize_sortino_ratio(
+            mu,
+            S,
+            downside_threshold=settings.downside_threshold,
+            min_weight=settings.min_weight,
+            max_weight=settings.max_weight,
+            allow_shorting=settings.allow_shorting,
+        )
+    if method == "black_litterman":
+        return optimize_black_litterman(
+            settings.market_weights,
+            S,
+            settings.views,
+            settings.confidences,
+            risk_free_rate=settings.risk_free_rate,
+        )
+    # Default fallback
+    return optimize_max_sharpe(mu, S, risk_free_rate=settings.risk_free_rate)
+
+def optimize_from_file(
+    normalized_csv_path,
+    price_csv_path="weekly_prices.csv",
+    price_start="2023-01-01",
+    price_end="2024-01-01",
+    settings: OptimizationSettings | None = None,
+):
+    try:
+        # Load user portfolio (normalized CSV)
+        df = pd.read_csv(normalized_csv_path)
+        if not {'ticker', 'quantity', 'price'}.issubset(df.columns):
+            return {"status": "error", "message": "Missing required columns in CSV."}
+
+        # Step 1: Compute current weights
+        df['value'] = df['quantity'] * df['price']
+        total_value = df['value'].sum()
+        df['weight'] = df['value'] / total_value
+
+        tickers = df['ticker'].tolist()
+
+        # Step 2: Load historical price data from CSV
+        if not os.path.exists(price_csv_path):
+            return {"status": "error", "message": f"Price CSV not found at: {price_csv_path}"}
+
+        price_data = pd.read_csv(price_csv_path, index_col="Date", parse_dates=True)
+
+        # Validate that all tickers exist in the data
+        missing = [t for t in tickers if t not in price_data.columns]
+        if missing:
+            return {"status": "error", "message": f"Missing tickers in historical data: {missing}"}
+
+        # Filter to user's tickers and date range
+        price_data = price_data[tickers]
+        price_data = price_data.loc[price_start:price_end]
+
+        # Step 3: Compute expected returns and sample covariance
+        mu = expected_returns.mean_historical_return(price_data)
+        S = risk_models.sample_cov(price_data)
+
+        # Step 4: Optimize weights using selected strategy
+        opt_result = optimize_portfolio(mu, S, settings)
+
+        # ``optimize_portfolio`` normally returns ``(weights, perf)`` but the
+        # efficient frontier strategy returns a list of portfolios.  Select the
+        # first portfolio in that case and expose the full frontier in the
+        # result for callers that need it.
+        frontier = None
+        if isinstance(opt_result, list):
+            frontier = opt_result
+            first = frontier[0] if frontier else {"weights": {}}
+            weights = first.get("weights", {})
+            perf = first
+        else:
+            weights, perf = opt_result
+
+        cleaned_weights = weights if isinstance(weights, dict) else weights
+
+        # Step 5: Compare to current weights
+        current_weights = dict(zip(df['ticker'], df['weight']))
+        rebalance = {
+            ticker: round(cleaned_weights.get(ticker, 0) - current_weights.get(ticker, 0), 4)
+            for ticker in tickers
+        }
+
+        result = {
+            "status": "success",
+            "tickers": tickers,
+            "current_weights": current_weights,
+            "optimized_weights": cleaned_weights,
+            "rebalance_suggestions": rebalance,
+        }
+        if frontier is not None:
+            result["frontier"] = frontier
+        if isinstance(perf, dict):
+            result.update({k: v for k, v in perf.items() if k != "weights"})
+        return result
+
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
