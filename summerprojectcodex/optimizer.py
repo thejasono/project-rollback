@@ -158,12 +158,19 @@ def optimize_from_file(
             for ticker in tickers
         }
 
+        # Compute performance of current portfolio for plotting
+        curr_w = df['weight'].values
+        current_return = float(mu.values @ curr_w)
+        current_risk = float((curr_w.T @ S.values @ curr_w) ** 0.5)
+
         result = {
             "status": "success",
             "tickers": tickers,
             "current_weights": current_weights,
             "optimized_weights": cleaned_weights,
             "rebalance_suggestions": rebalance,
+            "current_return": current_return,
+            "current_risk": current_risk,
         }
         if frontier is not None:
             result["frontier"] = frontier

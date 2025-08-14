@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { normalize, optimize } from "../../api/engine.js";
-import { Pie } from "react-chartjs-2";
+import { Pie, Scatter } from "react-chartjs-2";
 import "chart.js/auto";
 import MethodSelect from "./MethodSelect.jsx";
 import StrategyParamsForm from "./StrategyParamsForm.jsx";
@@ -9,6 +9,8 @@ export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
   const [normalizedPath, setNormalizedPath] = useState(null);
   const [weights, setWeights] = useState(null);
+  const [frontier, setFrontier] = useState(null);
+  const [metrics, setMetrics] = useState(null);
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("mean_variance");
 
@@ -30,6 +32,17 @@ export default function OptimizerPanel() {
     try {
       const res = await optimize(normalizedPath, strategy, params);
       setWeights(res.data.optimized_weights);         // backend key
+      setFrontier(res.data.frontier || null);
+      setMetrics({
+        current: {
+          return: res.data.current_return,
+          risk: res.data.current_risk,
+        },
+        optimized: {
+          return: res.data.return,
+          risk: res.data.risk,
+        },
+      });
       setStatus("Optimization complete.");
     } catch {
       setStatus("Optimization failed.");
@@ -99,6 +112,48 @@ export default function OptimizerPanel() {
               ]
             }}
           />
+
+          {frontier && metrics && (
+            <>
+              <h5 className="mt-4">Efficient Frontier</h5>
+              <Scatter
+                data={{
+                  datasets: [
+                    {
+                      label: "Frontier",
+                      data: frontier.map((p) => ({ x: p.risk, y: p.return })),
+                      showLine: false,
+                      backgroundColor: "#007bff",
+                    },
+                    {
+                      label: "Before",
+                      data: [
+                        { x: metrics.current.risk, y: metrics.current.return },
+                      ],
+                      pointStyle: "triangle",
+                      pointBackgroundColor: "#dc3545",
+                      pointRadius: 8,
+                    },
+                    {
+                      label: "After",
+                      data: [
+                        { x: metrics.optimized.risk, y: metrics.optimized.return },
+                      ],
+                      pointStyle: "star",
+                      pointBackgroundColor: "#28a745",
+                      pointRadius: 8,
+                    },
+                  ],
+                }}
+                options={{
+                  scales: {
+                    x: { title: { display: true, text: "Risk" } },
+                    y: { title: { display: true, text: "Return" } },
+                  },
+                }}
+              />
+            </>
+          )}
         </>
       )}
     </div>
