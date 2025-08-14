@@ -24,7 +24,7 @@ const STRATEGY_FIELDS = {
   ]
 };
 
-export default function StrategyParamsForm({ strategy, onRun, initialParams = {} }) {
+export default function StrategyForm({ strategy, onRun, initialParams = {} }) {
   const [values, setValues] = useState(() => ({
     target_return: initialParams.target_return ?? "",
     allow_shorting: initialParams.allow_shorting ?? false,

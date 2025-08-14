@@ -1,7 +1,7 @@
 import { Bar } from "react-chartjs-2";
 import "chart.js/auto";
 
-export default function RiskContributionComparison({ before = {}, after = {} }) {
+export default function RiskContributionBar({ before = {}, after = {} }) {
   const labels = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
   const beforeData = labels.map((l) => before[l] ?? 0);
   const afterData = labels.map((l) => after[l] ?? 0);

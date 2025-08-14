@@ -1,7 +1,7 @@
 import { Pie } from "react-chartjs-2";
 import "chart.js/auto";
 
-export default function AllocationComparison({ before, after }) {
+export default function AllocationPie({ before, after }) {
   const labels = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
   const colors = ["#007bff", "#dc3545", "#ffc107", "#28a745", "#17a2b8", "#6f42c1"];
   const backgroundColor = labels.map((_, i) => colors[i % colors.length]);
