@@ -7,7 +7,7 @@ services:
   frontend:
     build: 
       context: ./frontend          # Folder where Dockerfile & frontend code live
-      dockerfile: dockerfile.frontend
+      dockerfile: Dockerfile.frontend
     ports:
       - "5173:80"                  # Host 5173 → Container 80 (nginx)
     env_file:
@@ -22,7 +22,7 @@ services:
   engine:
     build: 
       context: ./summerprojectcodex # Folder for your Flask backend (portfolio optimizer)
-      dockerfile: dockerfile.engine
+      dockerfile: Dockerfile.engine
     ports:
       - "5000:5000"                 # Host 5000 → Container 5000 (Flask)
 

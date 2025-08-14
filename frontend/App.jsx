@@ -1,9 +1,13 @@
-import React from 'react'
+import OptimizerPanel from "./components/OptimizerPanel.js";
+import ChatbotPanel from "./components/ChatbotPanel.js";
 
 export default function App() {
   return (
-    <div>
-      <h1>Portfolio Optimizer</h1>
+    <div className="container my-4">
+      <h1>Portfolio Dashboard</h1>
+      <OptimizerPanel />
+      <hr />
+      <ChatbotPanel />
     </div>
-  )
+  );
 }
