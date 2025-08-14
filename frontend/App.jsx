@@ -1,5 +1,5 @@
-import OptimizerPanel from "./components/OptimizerPanel.js";
-import ChatbotPanel from "./components/ChatbotPanel.js";
+import OptimizerPanel from "./components/OptimizerPanel.jsx";
+import ChatbotPanel from "./components/ChatbotPanel.jsx";
 
 export default function App() {
   return (
