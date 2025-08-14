@@ -1,5 +1,7 @@
 import axios from "axios";
-const ENGINE_BASE = import.meta.env.VITE_ENGINE_URL; // e.g. http://localhost:5000
+// Base URL for the portfolio optimizer engine
+// Falls back to a relative path if VITE_ENGINE_URL is unset
+const ENGINE_BASE = `${import.meta.env.VITE_ENGINE_URL || ''}/summeprojectcodex`;
 
 export async function normalize(file) {
   const form = new FormData();
