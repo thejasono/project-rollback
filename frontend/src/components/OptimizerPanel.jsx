@@ -2,12 +2,14 @@ import { useState } from "react";
 import { normalize, optimize } from "../../api/engine.js";
 import { Pie } from "react-chartjs-2";
 import "chart.js/auto";
+import MethodSelect from "./MethodSelect.jsx";
 
 export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
   const [normalizedPath, setNormalizedPath] = useState(null);
   const [weights, setWeights] = useState(null);
   const [status, setStatus] = useState("");
+  const [method, setMethod] = useState("mean_variance");
 
   async function handleNormalize() {
     if (!file) return;
@@ -25,7 +27,7 @@ export default function OptimizerPanel() {
     if (!normalizedPath) return;
     setStatus("Optimizing…");
     try {
-      const res = await optimize(normalizedPath);
+      const res = await optimize(normalizedPath, method);
       setWeights(res.data.optimized_weights);         // backend key
       setStatus("Optimization complete.");
     } catch {
@@ -43,6 +45,11 @@ export default function OptimizerPanel() {
           className="form-control"
           onChange={(e) => setFile(e.target.files[0] ?? null)}
         />
+      </div>
+
+      <div className="mb-3" style={{ maxWidth: "300px" }}>
+        <label className="form-label">Method</label>
+        <MethodSelect value={method} onChange={setMethod} />
       </div>
 
       <button className="btn btn-primary me-2" onClick={handleNormalize}>
