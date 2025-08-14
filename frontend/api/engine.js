@@ -9,9 +9,10 @@ export async function normalize(file) {
   });
 }
 
-export async function optimize(normalizedPath, method) {
+export async function optimize(normalizedPath, method, params = {}) {
   return axios.post(`${ENGINE_BASE}/optimize`, {
     normalized_csv_path: normalizedPath,
-    method
+    method,
+    params
   });
 }
