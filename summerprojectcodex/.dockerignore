@@ -1,0 +1,20 @@
+# Exclude Git files
+.git
+.gitignore
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local configuration
+.env
+*.env
+
+# Data and test artifacts
+data/
+normalized/
+tests/
+test_results.txt
+
+# Misc
+*.log

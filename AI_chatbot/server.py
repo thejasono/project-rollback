@@ -5,6 +5,10 @@ from answer_question import answer_question
 app = Flask(__name__)
 CORS(app)  # allow browser requests
 
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok"}), 200
+
 @app.post("/chat")
 def chat():
     payload = request.get_json()

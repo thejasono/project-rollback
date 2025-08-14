@@ -9,7 +9,7 @@ services:
       context: ./frontend          # Folder where Dockerfile & frontend code live
       dockerfile: Dockerfile.frontend
     ports:
-      - "5173:80"                  # Host 5173 → Container 80 (nginx)
+      - "8080:80"                  # Host 5173 → Container 80 (nginx)
     env_file:
       - ./frontend/.env.docker     # Environment variables for frontend build
     depends_on:
