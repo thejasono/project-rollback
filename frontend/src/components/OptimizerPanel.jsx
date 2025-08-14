@@ -3,6 +3,7 @@ import { normalize, optimize } from "../../api/engine.js";
 import { Pie } from "react-chartjs-2";
 import "chart.js/auto";
 import MethodSelect from "./MethodSelect.jsx";
+import StrategyParamsForm from "./StrategyParamsForm.jsx";
 
 export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
@@ -23,11 +24,11 @@ export default function OptimizerPanel() {
     }
   }
 
-  async function handleOptimize() {
+  async function handleRun({ strategy, params }) {
     if (!normalizedPath) return;
     setStatus("Optimizing…");
     try {
-      const res = await optimize(normalizedPath, method);
+      const res = await optimize(normalizedPath, strategy, params);
       setWeights(res.data.optimized_weights);         // backend key
       setStatus("Optimization complete.");
     } catch {
@@ -56,13 +57,7 @@ export default function OptimizerPanel() {
         Upload &amp; Normalize
       </button>
 
-      <button
-        className="btn btn-success"
-        onClick={handleOptimize}
-        disabled={!normalizedPath}
-      >
-        Run Optimization
-      </button>
+      <StrategyParamsForm strategy={method} onRun={handleRun} />
 
       <p className="mt-2">{status}</p>
 
