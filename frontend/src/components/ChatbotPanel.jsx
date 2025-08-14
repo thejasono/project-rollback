@@ -1,27 +1,38 @@
-import { useState } from "react";
-import { sendMessage } from "../../api/chatbot.js";
+import { useState, useEffect, useRef } from "react";
+import { chatSend } from "../services/api.js";
 
 export default function ChatbotPanel() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   async function handleSend(e) {
     e.preventDefault();
     if (!input.trim()) return;
 
-    const userMsg = { from: "user", text: input };
+    const userMsg = { role: "user", content: input };
     setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setError(null);
+    setLoading(true);
 
     try {
-      const res = await sendMessage(input);
-      setMessages((prev) => [...prev, { from: "bot", text: res.data.reply }]);
-    } catch {
+      const res = await chatSend(input);
       setMessages((prev) => [
         ...prev,
-        { from: "bot", text: "Error contacting chatbot." }
+        { role: "assistant", content: res.data.reply }
       ]);
+    } catch (err) {
+      setError("Network error: " + (err.message || "Unable to reach server"));
+    } finally {
+      setLoading(false);
     }
-    setInput("");
   }
 
   return (
@@ -33,19 +44,26 @@ export default function ChatbotPanel() {
         style={{ height: "200px", overflowY: "auto", background: "#fafafa" }}
       >
         {messages.map((m, i) => (
-          <div key={i} className={m.from === "user" ? "text-end" : ""}>
+          <div key={i} className={m.role === "user" ? "text-end" : ""}>
             <span
               className={
                 "d-inline-block px-2 py-1 rounded " +
-                (m.from === "user" ? "bg-primary text-white" : "bg-light")
+                (m.role === "user" ? "bg-primary text-white" : "bg-light")
               }
               style={{ maxWidth: "80%" }}
             >
-              {m.text}
+              {m.content}
             </span>
           </div>
         ))}
+        <div ref={endRef} />
       </div>
+
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSend} className="d-flex">
         <input
@@ -54,7 +72,9 @@ export default function ChatbotPanel() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message…"
         />
-        <button className="btn btn-secondary">Send</button>
+        <button className="btn btn-secondary" disabled={loading}>
+          Send
+        </button>
       </form>
     </div>
   );
