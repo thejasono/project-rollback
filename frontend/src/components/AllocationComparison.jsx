@@ -1,0 +1,24 @@
+import { Pie } from "react-chartjs-2";
+import "chart.js/auto";
+
+export default function AllocationComparison({ before, after }) {
+  const labels = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
+  const colors = ["#007bff", "#dc3545", "#ffc107", "#28a745", "#17a2b8", "#6f42c1"];
+  const backgroundColor = labels.map((_, i) => colors[i % colors.length]);
+  const beforeData = labels.map((l) => before[l] ?? 0);
+  const afterData = labels.map((l) => after[l] ?? 0);
+  const options = { plugins: { legend: { position: "bottom" } } };
+
+  return (
+    <div className="d-flex flex-wrap gap-4">
+      <div style={{ maxWidth: "300px" }}>
+        <h6 className="text-center">Before</h6>
+        <Pie data={{ labels, datasets: [{ data: beforeData, backgroundColor }] }} options={options} />
+      </div>
+      <div style={{ maxWidth: "300px" }}>
+        <h6 className="text-center">After</h6>
+        <Pie data={{ labels, datasets: [{ data: afterData, backgroundColor }] }} options={options} />
+      </div>
+    </div>
+  );
+}

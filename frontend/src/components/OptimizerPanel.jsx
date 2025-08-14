@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { normalize, optimize } from "../../api/engine.js";
-import { Pie, Scatter } from "react-chartjs-2";
+import { Scatter } from "react-chartjs-2";
 import "chart.js/auto";
 import MethodSelect from "./MethodSelect.jsx";
 import StrategyParamsForm from "./StrategyParamsForm.jsx";
+import AllocationComparison from "./AllocationComparison.jsx";
 
 export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
   const [normalizedPath, setNormalizedPath] = useState(null);
-  const [weights, setWeights] = useState(null);
+  const [beforeWeights, setBeforeWeights] = useState(null);
+  const [afterWeights, setAfterWeights] = useState(null);
   const [frontier, setFrontier] = useState(null);
   const [metrics, setMetrics] = useState(null);
   const [status, setStatus] = useState("");
@@ -31,7 +33,8 @@ export default function OptimizerPanel() {
     setStatus("Optimizing…");
     try {
       const res = await optimize(normalizedPath, strategy, params);
-      setWeights(res.data.optimized_weights);         // backend key
+      setBeforeWeights(res.data.current_weights);
+      setAfterWeights(res.data.optimized_weights);
       setFrontier(res.data.frontier || null);
       setMetrics({
         current: {
@@ -74,44 +77,31 @@ export default function OptimizerPanel() {
 
       <p className="mt-2">{status}</p>
 
-      {weights && (
+      {beforeWeights && afterWeights && (
         <>
           <h5>Weights</h5>
           <table className="table table-sm">
             <thead>
               <tr>
                 <th>Ticker</th>
-                <th>Weight</th>
+                <th>Before</th>
+                <th>After</th>
               </tr>
             </thead>
             <tbody>
-              {Object.entries(weights).map(([ticker, weight]) => (
-                <tr key={ticker}>
-                  <td>{ticker}</td>
-                  <td>{(weight * 100).toFixed(2)}%</td>
-                </tr>
-              ))}
+              {Array.from(new Set([...Object.keys(beforeWeights), ...Object.keys(afterWeights)])).map(
+                (ticker) => (
+                  <tr key={ticker}>
+                    <td>{ticker}</td>
+                    <td>{((beforeWeights[ticker] ?? 0) * 100).toFixed(2)}%</td>
+                    <td>{((afterWeights[ticker] ?? 0) * 100).toFixed(2)}%</td>
+                  </tr>
+                )
+              )}
             </tbody>
           </table>
 
-          <Pie
-            data={{
-              labels: Object.keys(weights),
-              datasets: [
-                {
-                  data: Object.values(weights),
-                  backgroundColor: [
-                    "#007bff",
-                    "#dc3545",
-                    "#ffc107",
-                    "#28a745",
-                    "#17a2b8",
-                    "#6f42c1"
-                  ]
-                }
-              ]
-            }}
-          />
+          <AllocationComparison before={beforeWeights} after={afterWeights} />
 
           {frontier && metrics && (
             <>
