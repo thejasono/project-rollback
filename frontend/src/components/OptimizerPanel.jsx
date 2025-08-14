@@ -5,6 +5,7 @@ import "chart.js/auto";
 import MethodSelect from "./MethodSelect.jsx";
 import StrategyParamsForm from "./StrategyParamsForm.jsx";
 import AllocationComparison from "./AllocationComparison.jsx";
+import TimeSeriesComparison from "./TimeSeriesComparison.jsx";
 
 export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
@@ -15,6 +16,7 @@ export default function OptimizerPanel() {
   const [metrics, setMetrics] = useState(null);
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("mean_variance");
+  const [timeSeries, setTimeSeries] = useState(null);
 
   async function handleNormalize() {
     if (!file) return;
@@ -36,6 +38,7 @@ export default function OptimizerPanel() {
       setBeforeWeights(res.data.current_weights);
       setAfterWeights(res.data.optimized_weights);
       setFrontier(res.data.frontier || null);
+      setTimeSeries(res.data.timeseries || null);
       setMetrics({
         current: {
           return: res.data.current_return,
@@ -141,6 +144,16 @@ export default function OptimizerPanel() {
                     y: { title: { display: true, text: "Return" } },
                   },
                 }}
+              />
+            </>
+          )}
+
+          {timeSeries && (
+            <>
+              <h5 className="mt-4">Performance Over Time</h5>
+              <TimeSeriesComparison
+                before={timeSeries.before}
+                after={timeSeries.after}
               />
             </>
           )}
