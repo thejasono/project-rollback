@@ -1,23 +1,39 @@
 version: "3.9"
+
 services:
+  # -----------------
+  # FRONTEND CONTAINER
+  # -----------------
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend          # Folder where Dockerfile & frontend code live
+      dockerfile: dockerfile.frontend
     ports:
-      - "5173:80"                # External:Internal (nginx serves on 80)
+      - "5173:80"                  # Host 5173 → Container 80 (nginx)
     env_file:
-      - ./frontend/.env.docker
+      - ./frontend/.env.docker     # Environment variables for frontend build
     depends_on:
       - engine
       - chatbot
 
+  # -----------------
+  # ENGINE CONTAINER
+  # -----------------
   engine:
-    build: ./engine
+    build: 
+      context: ./summerprojectcodex # Folder for your Flask backend (portfolio optimizer)
+      dockerfile: dockerfile.engine
     ports:
-      - "5000:5000"               # Flask app runs on 5000
+      - "5000:5000"                 # Host 5000 → Container 5000 (Flask)
 
+  # -----------------
+  # CHATBOT CONTAINER
+  # -----------------
   chatbot:
-    build: ./chatbot
+    build: 
+      context: ./AI_chatbot         # Folder for your chatbot backend code
+      dockerfile: dockerfile.AI_chatbot
     ports:
-      - "8000:8000"               # Flask app runs on 8000
+      - "8000:8000"                 # Host 8000 → Container 8000 (Flask)
     environment:
       OLLAMA_URL: "http://host.docker.internal:11434/api/generate"
