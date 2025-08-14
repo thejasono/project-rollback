@@ -6,6 +6,7 @@ import MethodSelect from "./MethodSelect.jsx";
 import StrategyParamsForm from "./StrategyParamsForm.jsx";
 import AllocationComparison from "./AllocationComparison.jsx";
 import TimeSeriesComparison from "./TimeSeriesComparison.jsx";
+import RiskContributionComparison from "./RiskContributionComparison.jsx";
 
 export default function OptimizerPanel() {
   const [file, setFile] = useState(null);
@@ -17,6 +18,8 @@ export default function OptimizerPanel() {
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("mean_variance");
   const [timeSeries, setTimeSeries] = useState(null);
+  const [beforeRc, setBeforeRc] = useState(null);
+  const [afterRc, setAfterRc] = useState(null);
 
   async function handleNormalize() {
     if (!file) return;
@@ -39,6 +42,8 @@ export default function OptimizerPanel() {
       setAfterWeights(res.data.optimized_weights);
       setFrontier(res.data.frontier || null);
       setTimeSeries(res.data.timeseries || null);
+      setBeforeRc(res.data.current_risk_contributions || null);
+      setAfterRc(res.data.risk_contributions || null);
       setMetrics({
         current: {
           return: res.data.current_return,
@@ -105,6 +110,13 @@ export default function OptimizerPanel() {
           </table>
 
           <AllocationComparison before={beforeWeights} after={afterWeights} />
+
+          {beforeRc && afterRc && (
+            <>
+              <h5 className="mt-4">Risk Contributions</h5>
+              <RiskContributionComparison before={beforeRc} after={afterRc} />
+            </>
+          )}
 
           {frontier && metrics && (
             <>
