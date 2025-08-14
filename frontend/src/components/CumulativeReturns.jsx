@@ -1,7 +1,7 @@
 import { Line } from "react-chartjs-2";
 import "chart.js/auto";
 
-export default function TimeSeriesComparison({ before = [], after = [] }) {
+export default function CumulativeReturns({ before = [], after = [] }) {
   const beforeMap = new Map(before.map(p => [p.date, p.value]));
   const afterMap = new Map(after.map(p => [p.date, p.value]));
   const labels = Array.from(new Set([...beforeMap.keys(), ...afterMap.keys()]))

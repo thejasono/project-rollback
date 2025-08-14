@@ -1,4 +1,4 @@
-export default function MetricsCardGrid({ before = {}, after = {} }) {
+export default function KPIGrid({ before = {}, after = {} }) {
   const rows = [
     { label: "Return", key: "return", percent: true },
     { label: "Risk", key: "risk", percent: true },

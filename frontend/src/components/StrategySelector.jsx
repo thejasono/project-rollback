@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function MethodSelect({ value, onChange }) {
+export default function StrategySelector({ value, onChange }) {
   const methods = [
     "mean_variance",
     "max_sharpe",
