@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sendMessage } from "../api/chatbot.js";
+import { sendMessage } from "../../api/chatbot.js";
 
 export default function ChatbotPanel() {
   const [input, setInput] = useState("");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { normalize, optimize } from "../api/engine.js";
+import { normalize, optimize } from "../../api/engine.js";
 import { Pie } from "react-chartjs-2";
 import "chart.js/auto";
 
