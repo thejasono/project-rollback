@@ -49,8 +49,7 @@ body {
 }
 
 .pie-grid > div {
-  flex: 1 1 200px;
-  max-width: 240px;
+  flex: 1 1 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,7 +57,13 @@ body {
 
 .pie-grid canvas {
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
+}
+
+.allocation-wrapper {
+  width: 400px;
+  height: 400px;
+  margin: 0 auto;
 }
 
 .heatmap-wrapper {

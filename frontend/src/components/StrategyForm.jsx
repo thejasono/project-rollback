@@ -15,12 +15,6 @@ const STRATEGY_FIELDS = {
   risk_parity: [
     { name: "min_weight", label: "Min Weight", type: "number" },
     { name: "max_weight", label: "Max Weight", type: "number" }
-  ],
-  black_litterman: [
-    { name: "market_weights", label: "Market Weights", type: "json" },
-    { name: "views", label: "Views", type: "json" },
-    { name: "confidences", label: "Confidences", type: "json" },
-    { name: "tau", label: "Tau", type: "number" }
   ]
 };
 
@@ -30,15 +24,7 @@ export default function StrategyForm({ strategy, onRun, initialParams = {} }) {
     allow_shorting: initialParams.allow_shorting ?? false,
     risk_free_rate: initialParams.risk_free_rate ?? "",
     min_weight: initialParams.min_weight ?? "",
-    max_weight: initialParams.max_weight ?? "",
-    market_weights: initialParams.market_weights
-      ? JSON.stringify(initialParams.market_weights, null, 2)
-      : "",
-    views: initialParams.views ? JSON.stringify(initialParams.views, null, 2) : "",
-    confidences: initialParams.confidences
-      ? JSON.stringify(initialParams.confidences, null, 2)
-      : "",
-    tau: initialParams.tau ?? ""
+    max_weight: initialParams.max_weight ?? ""
   }));
 
   const [errors, setErrors] = useState({});
