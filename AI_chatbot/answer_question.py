@@ -1,15 +1,29 @@
-from retrieve import retrieve
-from ollama_chat import call_ollama
 from metric_parser import parse_metrics
 from strategy_prompts import get_prompt_for_strategy
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain.schema import HumanMessage, AIMessage
 
-# Structured conversational memory using LangChain
-# This stores messages as alternating User ↔ Assistant turns
-memory = ChatMessageHistory()
+try:  # pragma: no cover - optional dependency
+    from retrieve import retrieve  # type: ignore
+except Exception:  # fallback when heavy deps missing
+    retrieve = lambda query: []
 
-def build_prompt(query, docs, strategy_context=""):
+try:  # pragma: no cover - optional dependency
+    from ollama_chat import call_ollama  # type: ignore
+except Exception:  # fallback stub
+    def call_ollama(prompt: str) -> str:
+        return ""
+
+# Mapping of session_id -> ChatMessageHistory
+_memory_store: dict[str, ChatMessageHistory] = {}
+
+
+def _get_memory(session_id: str) -> ChatMessageHistory:
+    if session_id not in _memory_store:
+        _memory_store[session_id] = ChatMessageHistory()
+    return _memory_store[session_id]
+
+def build_prompt(query, docs, strategy_context="", memory=None):
     """
     Constructs a full prompt for the LLM including:
     - Prior conversation turns (from memory)
@@ -22,10 +36,12 @@ def build_prompt(query, docs, strategy_context=""):
     context = "\n\n".join([doc.page_content for doc in docs])
 
     # Format memory history into readable dialogue
-    history = "\n".join([
-        f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
-        for msg in memory.messages
-    ])
+    history = "\n".join(
+        [
+            f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
+            for msg in (memory.messages if memory else [])
+        ]
+    )
 
     # Optional: Add strategy explanation block
     strategy_block = f"\nStrategy Context:\n{strategy_context.strip()}\n" if strategy_context else ""
@@ -44,7 +60,7 @@ User: {query}
 Assistant:"""
     return prompt
 
-def answer_question(query):
+def answer_question(query, session_id="global"):
     """
     Main QA pipeline:
     - Parses numerical metrics from user query
@@ -57,6 +73,7 @@ def answer_question(query):
     # Step 0: Extract financial metrics from user query
     metrics = parse_metrics(query)
 
+    memory = _get_memory(session_id)
 
     # Step 1: Select appropriate strategy explanation
     strategy_context = ""
@@ -92,7 +109,7 @@ User: {query}
 Assistant:"""
     else:
         # Construct full prompt with memory, strategy, and context
-        prompt = build_prompt(query, docs, strategy_context)
+        prompt = build_prompt(query, docs, strategy_context, memory)
 
     # Step 4: Get answer from local LLM (Mistral via Ollama or equivalent)
     response = call_ollama(prompt)

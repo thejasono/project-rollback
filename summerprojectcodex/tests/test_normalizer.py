@@ -3,10 +3,11 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 # Allow imports from project root
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from normalizer import normalize_csv_file, REQUIRED_COLUMNS
+from normalizer import normalize_csv_file, normalize_zip_file, REQUIRED_COLUMNS
 from optimizer import optimize_from_file
 
 
@@ -35,3 +36,14 @@ def test_optimize_from_file(tmp_path):
     assert result.get("status") == "success"
     assert "optimized_weights" in result
     assert "rebalance_suggestions" in result
+
+
+def test_normalize_zip_rejects_traversal(tmp_path):
+    import zipfile
+    evil_zip = tmp_path / "evil.zip"
+    with zipfile.ZipFile(evil_zip, "w") as z:
+        z.writestr("../evil.csv", "ticker,quantity,price\nAAPL,1,1")
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    with pytest.raises(ValueError):
+        normalize_zip_file(evil_zip, out_dir)

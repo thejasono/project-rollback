@@ -6,28 +6,17 @@ const engineApi = axios.create({
 
 export async function uploadCSV(file) {
   const formData = new FormData();
-  formData.append("action", "upload_csv");
   formData.append("file", file);
-  return engineApi.post("/", formData, {
+  return engineApi.post("/normalize", formData, {
     headers: { "Content-Type": "multipart/form-data" }
   });
 }
 
-export async function runOptimization({ strategy, params }) {
-  return engineApi.post("/", {
-    action: "run_optimization",
-    payload: { strategy, params }
-  });
+export async function runOptimization(payload) {
+  return engineApi.post("/optimize", payload);
 }
 
-export async function getGraphData() {
-  return engineApi.post("/", {
-    action: "get_graph_data",
-    payload: {}
-  });
-}
-
-export async function chatSend(message) {
+export async function chatSend(message, sessionId) {
   const base = import.meta.env.VITE_CHATBOT_URL || "";
-  return axios.post(`${base}/AI_chabot`, { message });
+  return axios.post(`${base}/chat`, { message, session_id: sessionId });
 }

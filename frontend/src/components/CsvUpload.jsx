@@ -9,9 +9,9 @@ export default function CsvUpload({ onUploaded }) {
     e.preventDefault();
     if (!file) return;
     try {
-      await uploadCSV(file);
+      const res = await uploadCSV(file);
       setMessage("Upload successful.");
-      if (onUploaded) onUploaded();
+      if (onUploaded) onUploaded(res.data.normalized_csv_path);
     } catch {
       setMessage("Upload failed.");
     }

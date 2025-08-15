@@ -11,9 +11,10 @@ def health():
 
 @app.post("/chat")
 def chat():
-    payload = request.get_json()
+    payload = request.get_json() or {}
     user_msg = payload.get("message", "")
-    reply = answer_question(user_msg)  # call into your QA pipeline
+    session_id = payload.get("session_id") or request.headers.get("X-Session-ID") or request.remote_addr
+    reply = answer_question(user_msg, session_id=session_id)
     return jsonify({"reply": reply})
 
 if __name__ == "__main__":

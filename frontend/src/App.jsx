@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import CSVUpload from "./components/CsvUpload.jsx";
 import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
@@ -9,10 +9,11 @@ import CumulativeReturns from "./components/CumulativeReturns.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
 import ChatbotPanel from "./components/ChatbotPanel.jsx";
-import { runOptimization, getGraphData } from "./services/api.js";
+import { runOptimization } from "./services/api.js";
 
 export default function App() {
   const [selectedStrategy, setSelectedStrategy] = useState("mean_variance");
+  const [normalizedPath, setNormalizedPath] = useState(null);
   const [beforeMetrics, setBeforeMetrics] = useState(null);
   const [afterMetrics, setAfterMetrics] = useState(null);
   const [beforeWeights, setBeforeWeights] = useState(null);
@@ -23,32 +24,38 @@ export default function App() {
   const [cumulative, setCumulative] = useState(null);
   const [correlation, setCorrelation] = useState(null);
 
-  const refetch = useCallback(async () => {
+  const handleRun = async ({ strategy, params }) => {
+    if (!normalizedPath) {
+      console.error("No portfolio uploaded");
+      return;
+    }
     try {
-      const res = await getGraphData();
+      const methodMap = { mean_variance: "mvo", min_variance: "mvp" };
+      const backendMethod = methodMap[strategy] || strategy;
+      const res = await runOptimization({
+        normalized_csv_path: normalizedPath,
+        method: backendMethod,
+        ...params,
+      });
       const data = res.data || {};
-      setBeforeMetrics(data.before_metrics || data.metrics_before || null);
-      setAfterMetrics(data.after_metrics || data.metrics_after || null);
-      setBeforeWeights(data.before_weights || data.weights_before || null);
-      setAfterWeights(data.after_weights || data.weights_after || null);
-      setRiskContribBefore(
-        data.risk_contrib_before || data.before_risk_contrib || null
-      );
-      setRiskContribAfter(
-        data.risk_contrib_after || data.after_risk_contrib || null
-      );
+      setBeforeMetrics({ return: data.current_return, risk: data.current_risk });
+      setAfterMetrics({
+        return: data.return,
+        risk: data.risk,
+        sharpe: data.sharpe,
+        sortino: data.sortino,
+        max_drawdown: data.max_drawdown,
+        assets_held: data.optimized_weights
+          ? Object.keys(data.optimized_weights).length
+          : undefined,
+      });
+      setBeforeWeights(data.current_weights || null);
+      setAfterWeights(data.optimized_weights || null);
+      setRiskContribBefore(data.risk_contrib_before || null);
+      setRiskContribAfter(data.risk_contrib_after || null);
       setFrontier(data.frontier || null);
       setCumulative(data.cumulative || null);
       setCorrelation(data.correlation || null);
-    } catch (err) {
-      console.error("Failed to fetch graph data", err);
-    }
-  }, []);
-
-  const handleRun = async ({ strategy, params }) => {
-    try {
-      await runOptimization({ strategy, params });
-      await refetch();
     } catch (err) {
       console.error("Optimization failed", err);
     }
@@ -56,7 +63,7 @@ export default function App() {
 
   return (
     <div className="container my-4">
-      <CSVUpload onUploaded={refetch} />
+      <CSVUpload onUploaded={setNormalizedPath} />
       <div className="mb-3" style={{ maxWidth: "300px" }}>
         <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
       </div>
