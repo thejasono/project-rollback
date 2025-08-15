@@ -11,8 +11,6 @@ __pycache__/
 *.env
 
 # Data and test artifacts
-data/
-normalized/
 tests/
 test_results.txt
 

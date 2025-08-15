@@ -11,10 +11,8 @@ __pycache__/
 *.env
 
 # Heavy or generated data
-vector_store/
-knowledge_base/
 docs/
-*.pkl
+
 
 # Misc
 *.log
