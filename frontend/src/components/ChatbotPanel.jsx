@@ -7,6 +7,7 @@ export default function ChatbotPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const endRef = useRef(null);
+  const sessionIdRef = useRef(crypto.randomUUID());
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -23,7 +24,7 @@ export default function ChatbotPanel() {
     setLoading(true);
 
     try {
-      const res = await chatSend(input);
+      const res = await chatSend(input, sessionIdRef.current);
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: res.data.reply }
