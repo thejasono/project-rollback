@@ -2,6 +2,7 @@
 import os
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 from pypfopt import expected_returns, risk_models
 
@@ -132,6 +133,7 @@ def optimize_from_file(
         # Step 3: Compute expected returns and sample covariance
         mu = expected_returns.mean_historical_return(price_data)
         S = risk_models.sample_cov(price_data)
+        returns = price_data.pct_change().dropna()
 
         # Step 4: Optimize weights using selected strategy
         opt_result = optimize_portfolio(mu, S, settings)
@@ -163,6 +165,45 @@ def optimize_from_file(
         current_return = float(mu.values @ curr_w)
         current_risk = float((curr_w.T @ S.values @ curr_w) ** 0.5)
 
+        # Prepare optimized weight vector aligned to tickers
+        opt_w_series = pd.Series(cleaned_weights).reindex(tickers).fillna(0.0)
+        opt_w = opt_w_series.values
+
+        # Risk contributions before and after optimization
+        port_var_before = float(curr_w.T @ S.values @ curr_w)
+        if port_var_before != 0:
+            rc_before = curr_w * (S.values @ curr_w) / port_var_before
+        else:
+            rc_before = np.zeros_like(curr_w)
+        port_var_after = float(opt_w.T @ S.values @ opt_w)
+        if port_var_after != 0:
+            rc_after = opt_w * (S.values @ opt_w) / port_var_after
+        else:
+            rc_after = np.zeros_like(opt_w)
+        risk_contrib_before = dict(zip(tickers, rc_before))
+        risk_contrib_after = dict(zip(tickers, rc_after))
+
+        # Cumulative returns for current and optimized portfolios
+        port_ret_before = (1 + returns.dot(curr_w)).cumprod()
+        port_ret_after = (1 + returns.dot(opt_w)).cumprod()
+        cumulative = {
+            "before": [
+                {"date": d.strftime("%Y-%m-%d"), "value": float(v)}
+                for d, v in port_ret_before.items()
+            ],
+            "after": [
+                {"date": d.strftime("%Y-%m-%d"), "value": float(v)}
+                for d, v in port_ret_after.items()
+            ],
+        }
+
+        # Correlation matrix of asset returns
+        corr = returns.corr()
+        correlation = {
+            "tickers": corr.columns.tolist(),
+            "matrix": corr.values.tolist(),
+        }
+
         result = {
             "status": "success",
             "tickers": tickers,
@@ -171,6 +212,10 @@ def optimize_from_file(
             "rebalance_suggestions": rebalance,
             "current_return": current_return,
             "current_risk": current_risk,
+            "risk_contrib_before": risk_contrib_before,
+            "risk_contrib_after": risk_contrib_after,
+            "cumulative": cumulative,
+            "correlation": correlation,
         }
         if frontier is not None:
             result["frontier"] = frontier
