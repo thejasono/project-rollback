@@ -37,7 +37,14 @@ export default function CorrelationHeatmap({ tickers = [], matrix = [] }) {
       description="Relationship between asset returns."
       info="Yellow/blue colors indicate negative/positive correlations."
     >
-      <Plot data={data} layout={layout} />
+      <div className="heatmap-wrapper">
+        <Plot
+          data={data}
+          layout={layout}
+          useResizeHandler={true}
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
     </ChartCard>
   );
 }

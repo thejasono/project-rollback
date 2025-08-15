@@ -49,6 +49,19 @@ body {
 }
 
 .pie-grid > div {
-  flex: 1 1 250px;
-  max-width: 300px;
+  flex: 1 1 200px;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pie-grid canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.heatmap-wrapper {
+  display: flex;
+  justify-content: center;
 }
