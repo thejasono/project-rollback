@@ -1,26 +1,47 @@
-from retrieve import retrieve
-from ollama_chat import call_ollama
-from metric_parser import parse_metrics
-from strategy_prompts import get_prompt_for_strategy
-from langchain_community.chat_message_histories import ChatMessageHistory
-from langchain.schema import HumanMessage, AIMessage
+from __future__ import annotations
+
 import os
 import time
+from typing import List
 
-# Structured conversational memory using LangChain
-# This stores messages as alternating User ↔ Assistant turns
-memory = ChatMessageHistory()
+try:
+    from langchain_community.chat_message_histories import ChatMessageHistory
+    from langchain.schema import AIMessage, HumanMessage
+except Exception:  # minimal fallback implementations
+    class HumanMessage:
+        def __init__(self, content: str):
+            self.content = content
+            self.type = "human"
+
+    class AIMessage:
+        def __init__(self, content: str):
+            self.content = content
+            self.type = "ai"
+
+    class ChatMessageHistory:
+        def __init__(self):
+            self.messages: List[object] = []
+
+        def add_user_message(self, content: str) -> None:
+            self.messages.append(HumanMessage(content))
+
+        def add_ai_message(self, content: str) -> None:
+            self.messages.append(AIMessage(content))
+
 try:  # pragma: no cover - optional dependency
     from retrieve import retrieve  # type: ignore
 except Exception:  # fallback when heavy deps missing
-    retrieve = lambda query: []
+    def retrieve(query: str):  # type: ignore
+        return []
 
-def build_prompt(query, docs, strategy_context=""):
 try:  # pragma: no cover - optional dependency
     from ollama_chat import call_ollama  # type: ignore
 except Exception:  # fallback stub
-    def call_ollama(prompt: str) -> str:
+    def call_ollama(prompt: str) -> str:  # type: ignore
         return ""
+
+from metric_parser import parse_metrics
+from strategy_prompts import get_prompt_for_strategy
 
 MEMORY_TTL = int(os.getenv("CHATBOT_MEMORY_TTL", "3600"))
 
@@ -48,70 +69,50 @@ def _get_memory(session_id: str) -> ChatMessageHistory:
     _cleanup_memory(now)
     data = _memory_store.get(session_id)
     if data is None:
-        memory = ChatMessageHistory()
+        history = ChatMessageHistory()
     else:
-        memory = data["memory"]
-    _memory_store[session_id] = {"memory": memory, "last_access": now}
-    return memory
+        history = data["memory"]  # type: ignore[assignment]
+    _memory_store[session_id] = {"memory": history, "last_access": now}
+    return history
 
-def build_prompt(query, docs, strategy_context="", memory=None):
-    """
-    Constructs a full prompt for the LLM including:
-    - Prior conversation turns (from memory)
-    - Strategy explanation (if one was detected)
-    - Context retrieved from vectorstore (FAISS)
-    - Explicit tone and role instructions
-    """
 
-    # Combine retrieved document chunks into a single block
-    context = "\n\n".join([doc.page_content for doc in docs])
+def build_prompt(
+    query: str,
+    docs: List[object],
+    strategy_context: str = "",
+    memory: ChatMessageHistory | None = None,
+) -> str:
+    """Compose the full prompt for the LLM."""
+    context = "\n\n".join(getattr(doc, "page_content", str(doc)) for doc in docs)
 
-    # Format memory history into readable dialogue
-    history = "\n".join([
-        f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
-        for msg in memory.messages
-    ])
-    history = "\n".join(
-        [
-            f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
-            for msg in (memory.messages if memory else [])
-        ]
+    history_lines: List[str] = []
+    if memory:
+        for msg in memory.messages:
+            if isinstance(msg, HumanMessage):
+                history_lines.append(f"User: {msg.content}")
+            elif isinstance(msg, AIMessage):
+                history_lines.append(f"Assistant: {msg.content}")
+    history = "\n".join(history_lines)
+
+    strategy_block = (
+        f"\nStrategy Context:\n{strategy_context.strip()}\n" if strategy_context else ""
     )
 
-    # Optional: Add strategy explanation block
-    strategy_block = f"\nStrategy Context:\n{strategy_context.strip()}\n" if strategy_context else ""
-
-    # Full prompt assembly
-    prompt = f"""You are a helpful and professional financial assistant with expertise in portfolio optimization.
-Answer user questions clearly and directly. Avoid saying "based on the context" — just answer naturally.
-Only use the context if it helps.
-
-{history}{strategy_block}
-
-Context:
-{context}
-
-User: {query}
-Assistant:"""
+    prompt = (
+        "You are a helpful and professional financial assistant with expertise in portfolio optimization.\n"
+        "Answer user questions clearly and directly. Avoid saying \"based on the context\" — just answer naturally. "
+        "Only use the context if it helps.\n\n"
+        f"{history}{strategy_block}\n"
+        f"Context:\n{context}\n\n"
+        f"User: {query}\nAssistant:"
+    )
     return prompt
 
-def answer_question(query):
-def answer_question(query, session_id="global"):
-    """
-    Main QA pipeline:
-    - Parses numerical metrics from user query
-    - Infers strategy type and loads relevant template
-    - Retrieves semantic context from vectorstore
-    - Builds full prompt with memory and context
-    - Sends prompt to LLM and stores conversation in memory
-    """
 
-    # Step 0: Extract financial metrics from user query
+def answer_question(query: str, session_id: str = "global") -> str:
+    """Main QA pipeline used by the chatbot."""
+    # Parse strategy hints from the query
     metrics = parse_metrics(query)
-
-    memory = _get_memory(session_id)
-
-    # Step 1: Select appropriate strategy explanation
     strategy_context = ""
     if "sharpe_ratio" in metrics:
         strategy_context = get_prompt_for_strategy("max_sharpe")
@@ -119,7 +120,9 @@ def answer_question(query, session_id="global"):
         strategy_context = get_prompt_for_strategy("sortino")
     elif "alpha" in metrics or "beta" in metrics:
         strategy_context = get_prompt_for_strategy("black_litterman")
-    elif "volatility" in metrics and not ("sharpe_ratio" in metrics or "sortino_ratio" in metrics):
+    elif "volatility" in metrics and not (
+        "sharpe_ratio" in metrics or "sortino_ratio" in metrics
+    ):
         strategy_context = get_prompt_for_strategy("risk_parity")
     elif "expected_return" in metrics and "volatility" in metrics:
         strategy_context = get_prompt_for_strategy("mean_variance")
@@ -132,43 +135,11 @@ def answer_question(query, session_id="global"):
     elif "minimum variance" in query.lower() or "min variance" in query.lower():
         strategy_context = get_prompt_for_strategy("min_variance")
 
-    # Step 2: Retrieve relevant knowledge chunks from vectorstore
+    memory = _get_memory(session_id)
     docs = retrieve(query)
-
-    # Step 3: Choose between fallback or enriched prompt
-    total_context_length = sum(len(doc.page_content) for doc in docs)
-    if total_context_length < 200:
-        # No useful context retrieved — fallback prompt
-        prompt = f"""You are a helpful financial assistant. Answer the user's question clearly and naturally.
-
-User: {query}
-Assistant:"""
-    else:
-        # Construct full prompt with memory, strategy, and context
-        prompt = build_prompt(query, docs, strategy_context)
-        prompt = build_prompt(query, docs, strategy_context, memory)
-
-    # Step 4: Get answer from local LLM (Mistral via Ollama or equivalent)
+    prompt = build_prompt(query, docs, strategy_context, memory)
     response = call_ollama(prompt)
-
-    # Step 5: Store this Q&A turn into structured memory
     memory.add_user_message(query)
     memory.add_ai_message(response)
-
     return response
-'''
 
-Optional CLI interface  for local testing
-if __name__ == "__main__":
-    # CLI loop — continue asking questions until user types 'exit'
-    while True:
-        query = input("\n❓ Ask a question (or type 'exit'): ")
-        if query.lower() == "exit":
-            break
-
-        # Process the question and get a model-generated answer
-        answer = answer_question(query)
-
-        # Display result to user
-        print(f"\n🧠 Answer: {answer}")
-'''
