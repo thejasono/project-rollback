@@ -70,21 +70,15 @@ export default function App() {
         <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
       </div>
       <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
-      {(beforeMetrics || afterMetrics) && (
-        <>
-          <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
-          <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
-        </>
-      )}
+      <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
+      <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
       <div className="row my-4">
         <div className="col-md-6 mb-4 mb-md-0">
-          {frontier && (beforeMetrics || afterMetrics) && (
-            <EfficientFrontierChart
-              frontier={frontier}
-              before={beforeMetrics || {}}
-              after={afterMetrics || {}}
-            />
-          )}
+          <EfficientFrontierChart
+            frontier={frontier || []}
+            before={beforeMetrics || {}}
+            after={afterMetrics || {}}
+          />
         </div>
         <div className="col-md-6">
           {(beforeWeights || afterWeights) && (

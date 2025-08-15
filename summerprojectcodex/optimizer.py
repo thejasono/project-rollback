@@ -151,6 +151,24 @@ def optimize_from_file(
         else:
             weights, perf = opt_result
 
+        frontier_mu = mu
+        if (
+            settings.method == "black_litterman"
+            and isinstance(perf, dict)
+            and "bl_returns" in perf
+        ):
+            frontier_mu = pd.Series(perf["bl_returns"])
+
+        if frontier is None:
+            frontier = generate_efficient_frontier(
+                frontier_mu,
+                S,
+                n_points=settings.n_points,
+                min_weight=settings.min_weight,
+                max_weight=settings.max_weight,
+                allow_shorting=settings.allow_shorting,
+            )
+
         cleaned_weights = weights if isinstance(weights, dict) else weights
 
         # Step 5: Compare to current weights
