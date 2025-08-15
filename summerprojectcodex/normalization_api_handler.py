@@ -1,13 +1,15 @@
 # normalization_api_handler.py
 
 import os
-from werkzeug.utils import secure_filename
-from normalizer import normalize_csv_file, normalize_zip_file
-from utils import is_zipfile, get_output_path
 import tempfile
+from werkzeug.utils import secure_filename
 
-UPLOAD_FOLDER = 'uploads'
-NORMALIZED_FOLDER = 'normalized'
+from normalizer import normalize_csv_file, normalize_zip_file
+from utils import get_output_path, is_zipfile
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+NORMALIZED_FOLDER = os.path.join(BASE_DIR, "normalized")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(NORMALIZED_FOLDER, exist_ok=True)
 
@@ -26,7 +28,7 @@ def handle_normalization(file):
                 "output_path": files,
             }, 200
         else:
-            output_path = get_output_path(input_path)
+            output_path = get_output_path(input_path, NORMALIZED_FOLDER)
             if os.path.getsize(input_path) > 50 * 1024 * 1024:
                 return {
                     "status": "error",

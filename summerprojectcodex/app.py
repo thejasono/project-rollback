@@ -19,7 +19,7 @@ def is_safe_path(path: str, base: str) -> bool:
     real_path = os.path.realpath(path)
     return real_path.startswith(real_base)
 
-DEFAULT_PRICE_CSV = "data/weekly_prices.csv"
+DEFAULT_PRICE_CSV = os.path.join(DATA_DIR, "weekly_prices.csv")
 
 app = Flask(__name__)
 CORS(app)

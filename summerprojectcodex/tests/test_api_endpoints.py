@@ -10,7 +10,8 @@ def test_normalize_and_optimize_endpoints():
     client = app.test_client()
 
     # Upload mock portfolio for normalization
-    with open("data/mock_portfolio.csv", "rb") as f:
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    with open(data_dir / "mock_portfolio.csv", "rb") as f:
         data = {"file": (f, "mock_portfolio.csv")}
         resp = client.post("/normalize", data=data, content_type="multipart/form-data")
     assert resp.status_code == 200

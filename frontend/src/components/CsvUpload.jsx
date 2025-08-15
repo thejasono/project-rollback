@@ -11,10 +11,8 @@ export default function CsvUpload({ onUploaded }) {
     e.preventDefault();
     if (!file) return;
     try {
-      await uploadCSV(file);
       const res = await uploadCSV(file);
       setMessage("Upload successful.");
-      if (onUploaded) onUploaded();
       const returned = res.data.normalized_csv_path;
       if (Array.isArray(returned)) {
         setPaths(returned);
