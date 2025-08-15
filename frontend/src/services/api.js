@@ -7,9 +7,10 @@ const engineApi = axios.create({
 export async function uploadCSV(file) {
   const formData = new FormData();
   formData.append("file", file);
-  return engineApi.post("/normalize", formData, {
-    headers: { "Content-Type": "multipart/form-data" }
-  });
+    // Allow axios to automatically set multipart boundaries.
+  // Manually setting the Content-Type omits the boundary and
+  // leads the server to reject the file upload.
+  return engineApi.post("/normalize", formData);
 }
 
 export async function runOptimization(payload) {
