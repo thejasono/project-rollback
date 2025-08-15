@@ -1,27 +1,58 @@
+from retrieve import retrieve
+from ollama_chat import call_ollama
 from metric_parser import parse_metrics
 from strategy_prompts import get_prompt_for_strategy
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain.schema import HumanMessage, AIMessage
+import os
+import time
 
+# Structured conversational memory using LangChain
+# This stores messages as alternating User ↔ Assistant turns
+memory = ChatMessageHistory()
 try:  # pragma: no cover - optional dependency
     from retrieve import retrieve  # type: ignore
 except Exception:  # fallback when heavy deps missing
     retrieve = lambda query: []
 
+def build_prompt(query, docs, strategy_context=""):
 try:  # pragma: no cover - optional dependency
     from ollama_chat import call_ollama  # type: ignore
 except Exception:  # fallback stub
     def call_ollama(prompt: str) -> str:
         return ""
 
-# Mapping of session_id -> ChatMessageHistory
-_memory_store: dict[str, ChatMessageHistory] = {}
+MEMORY_TTL = int(os.getenv("CHATBOT_MEMORY_TTL", "3600"))
+
+# Mapping of session_id -> {"memory": ChatMessageHistory, "last_access": float}
+_memory_store: dict[str, dict[str, object]] = {}
+
+
+def _get_now() -> float:
+    return time.time()
+
+
+def _cleanup_memory(now: float | None = None) -> None:
+    current = now if now is not None else _get_now()
+    expired = [
+        sid
+        for sid, data in _memory_store.items()
+        if current - data["last_access"] > MEMORY_TTL
+    ]
+    for sid in expired:
+        del _memory_store[sid]
 
 
 def _get_memory(session_id: str) -> ChatMessageHistory:
-    if session_id not in _memory_store:
-        _memory_store[session_id] = ChatMessageHistory()
-    return _memory_store[session_id]
+    now = _get_now()
+    _cleanup_memory(now)
+    data = _memory_store.get(session_id)
+    if data is None:
+        memory = ChatMessageHistory()
+    else:
+        memory = data["memory"]
+    _memory_store[session_id] = {"memory": memory, "last_access": now}
+    return memory
 
 def build_prompt(query, docs, strategy_context="", memory=None):
     """
@@ -36,6 +67,10 @@ def build_prompt(query, docs, strategy_context="", memory=None):
     context = "\n\n".join([doc.page_content for doc in docs])
 
     # Format memory history into readable dialogue
+    history = "\n".join([
+        f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
+        for msg in memory.messages
+    ])
     history = "\n".join(
         [
             f"User: {msg.content}" if msg.type == "human" else f"Assistant: {msg.content}"
@@ -60,6 +95,7 @@ User: {query}
 Assistant:"""
     return prompt
 
+def answer_question(query):
 def answer_question(query, session_id="global"):
     """
     Main QA pipeline:
@@ -109,6 +145,7 @@ User: {query}
 Assistant:"""
     else:
         # Construct full prompt with memory, strategy, and context
+        prompt = build_prompt(query, docs, strategy_context)
         prompt = build_prompt(query, docs, strategy_context, memory)
 
     # Step 4: Get answer from local LLM (Mistral via Ollama or equivalent)
