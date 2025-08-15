@@ -1,11 +1,14 @@
 import json
+from pathlib import Path
 import pytest
 
 import app as app_module
 
 
 def test_optimize_accepts_risk_free_rate_black_litterman(tmp_path, monkeypatch):
-    normalized_csv = tmp_path / "norm.csv"
+    normalized_dir = Path("normalized")
+    normalized_dir.mkdir(exist_ok=True)
+    normalized_csv = normalized_dir / "norm.csv"
     normalized_csv.write_text("ticker,quantity,price\nA,1,1\n")
 
     captured = {}

@@ -64,3 +64,12 @@ def test_normalize_and_optimize_endpoints():
     # Cleanup files created during test
     Path(output_path).unlink(missing_ok=True)
     Path("uploads/mock_portfolio.csv").unlink(missing_ok=True)
+
+
+def test_optimize_rejects_path_traversal():
+    client = app.test_client()
+    resp = client.post(
+        "/optimize",
+        json={"normalized_csv_path": "../data/mock_portfolio.csv", "method": "max_sharpe"},
+    )
+    assert resp.status_code == 400

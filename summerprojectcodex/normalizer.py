@@ -73,12 +73,24 @@ def load_mock_portfolio(path: str = os.path.join("data", "mock_portfolio.csv")) 
     return df
 
 
-def normalize_zip_file(zip_path, output_folder):
-    with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-        zip_ref.extractall(output_folder)
-
-    for filename in os.listdir(output_folder):
-        if filename.endswith(".csv"):
-            input_path = os.path.join(output_folder, filename)
-            output_path = os.path.join(output_folder, f"normalized_{filename}")
-            normalize_csv_file(input_path, output_path)
+def normalize_zip_file(zip_path: str, output_folder: str):
+    """Safely extract and normalize CSV files from ``zip_path`` into ``output_folder``."""
+    os.makedirs(output_folder, exist_ok=True)
+    normalized_files = []
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        for member in zip_ref.infolist():
+            if member.is_dir():
+                continue
+            member_path = os.path.realpath(os.path.join(output_folder, member.filename))
+            if not member_path.startswith(os.path.realpath(output_folder)):
+                raise ValueError("Zip file contains unsafe path")
+            zip_ref.extract(member, output_folder)
+            if member.filename.endswith(".csv"):
+                input_path = os.path.join(output_folder, member.filename)
+                output_path = os.path.join(
+                    output_folder,
+                    f"normalized_{os.path.basename(member.filename)}",
+                )
+                normalize_csv_file(input_path, output_path)
+                normalized_files.append(output_path)
+    return normalized_files

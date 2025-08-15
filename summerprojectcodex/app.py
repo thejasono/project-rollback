@@ -5,6 +5,20 @@ from optimizer import optimize_from_file, OptimizationSettings
 import os
 import pandas as pd
 
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+NORMALIZED_DIR = os.path.join(BASE_DIR, "normalized")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+
+
+def is_safe_path(path: str, base: str) -> bool:
+    """Return True if ``path`` is within ``base`` directory."""
+    if not path:
+        return False
+    real_base = os.path.realpath(base)
+    real_path = os.path.realpath(path)
+    return real_path.startswith(real_base)
+
 DEFAULT_PRICE_CSV = "data/weekly_prices.csv"
 
 app = Flask(__name__)
@@ -49,8 +63,31 @@ def optimize_portfolio():
     if method == "sortino":
         downside_threshold = data.get("downside_threshold", 0.0)
 
-    if not normalized_csv_path or not os.path.exists(normalized_csv_path):
-        return jsonify({"status": "error", "message": "Invalid or missing normalized_csv_path"}), 400
+    if not (
+        normalized_csv_path
+        and is_safe_path(normalized_csv_path, NORMALIZED_DIR)
+        and os.path.exists(normalized_csv_path)
+    ):
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": "Invalid or missing normalized_csv_path",
+                }
+            ),
+            400,
+        )
+
+    if not is_safe_path(price_csv_path, DATA_DIR):
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": "Invalid price_csv_path",
+                }
+            ),
+            400,
+        )
 
     settings_kwargs = dict(
         method=method,
@@ -77,8 +114,8 @@ def optimize_portfolio():
             settings.confidences = pd.Series(conf)
 
     results = optimize_from_file(
-        normalized_csv_path,
-        price_csv_path=price_csv_path,
+        os.path.realpath(normalized_csv_path),
+        price_csv_path=os.path.realpath(price_csv_path),
         settings=settings,
     )
     if results.get("status") == "success" and "optimized_weights" in results:
