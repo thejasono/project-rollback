@@ -38,6 +38,7 @@ export default function App() {
         ...params,
       });
       const data = res.data || {};
+      console.log("optimize response", data);
       setBeforeMetrics({ return: data.current_return, risk: data.current_risk });
       setAfterMetrics({
         return: data.return,
@@ -68,22 +69,22 @@ export default function App() {
         <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
       </div>
       <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
-      {beforeMetrics && afterMetrics && (
-        <KPIGrid before={beforeMetrics} after={afterMetrics} />
+      {(beforeMetrics || afterMetrics) && (
+        <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
       )}
       <div className="row my-4">
         <div className="col-md-6 mb-4 mb-md-0">
-          {frontier && beforeMetrics && afterMetrics && (
+          {frontier && (beforeMetrics || afterMetrics) && (
             <EfficientFrontierChart
               frontier={frontier}
-              before={beforeMetrics}
-              after={afterMetrics}
+              before={beforeMetrics || {}}
+              after={afterMetrics || {}}
             />
           )}
         </div>
         <div className="col-md-6">
-          {beforeWeights && afterWeights && (
-            <AllocationPie before={beforeWeights} after={afterWeights} />
+          {(beforeWeights || afterWeights) && (
+            <AllocationPie before={beforeWeights || {}} after={afterWeights || {}} />
           )}
         </div>
       </div>
@@ -97,10 +98,10 @@ export default function App() {
           )}
         </div>
         <div className="col-md-6">
-          {riskContribBefore && riskContribAfter && (
+          {(riskContribBefore || riskContribAfter) && (
             <RiskContributionBar
-              before={riskContribBefore}
-              after={riskContribAfter}
+              before={riskContribBefore || {}}
+              after={riskContribAfter || {}}
             />
           )}
         </div>
