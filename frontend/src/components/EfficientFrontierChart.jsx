@@ -3,16 +3,22 @@ import "chart.js/auto";
 import ChartCard from "./ChartCard.jsx";
 
 export default function EfficientFrontierChart({ frontier = [], before = {}, after = {} }) {
-  if (!frontier.length) return null;
-  const datasets = [
-    {
-      label: "Frontier",
-      data: frontier.map((p) => ({ x: p.risk, y: p.return })),
-      showLine: false,
-      backgroundColor: "#007bff",
-    },
-  ];
-  if (before.risk !== undefined && before.return !== undefined) {
+  const hasFrontier = frontier.length > 0;
+  const datasets = hasFrontier
+    ? [
+        {
+          label: "Frontier",
+          data: frontier.map((p) => ({ x: p.risk, y: p.return })),
+          showLine: false,
+          backgroundColor: "#007bff",
+        },
+      ]
+    : [];
+  if (
+    hasFrontier &&
+    before.risk !== undefined &&
+    before.return !== undefined
+  ) {
     datasets.push({
       label: "Before",
       data: [{ x: before.risk, y: before.return }],
@@ -21,7 +27,11 @@ export default function EfficientFrontierChart({ frontier = [], before = {}, aft
       pointRadius: 8,
     });
   }
-  if (after.risk !== undefined && after.return !== undefined) {
+  if (
+    hasFrontier &&
+    after.risk !== undefined &&
+    after.return !== undefined
+  ) {
     datasets.push({
       label: "After",
       data: [{ x: after.risk, y: after.return }],
@@ -42,7 +52,16 @@ export default function EfficientFrontierChart({ frontier = [], before = {}, aft
       description="Risk-return trade-off for optimal portfolios."
       info="Points on the curve show expected return for a given risk."
     >
-      <Scatter data={{ datasets }} options={options} />
+      {hasFrontier ? (
+        <Scatter data={{ datasets }} options={options} />
+      ) : (
+        <div
+          className="d-flex justify-content-center align-items-center"
+          style={{ height: "300px" }}
+        >
+          <span className="text-muted">No data yet</span>
+        </div>
+      )}
     </ChartCard>
   );
 }
