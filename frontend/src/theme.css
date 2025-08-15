@@ -1,0 +1,54 @@
+:root {
+  --color-primary: #1f77b4;
+  --color-secondary: #f2c811;
+  --color-bg: #f5f5f5;
+  --color-card-bg: #ffffff;
+  --color-text: #212529;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --spacing: 1rem;
+}
+
+[data-theme="dark"] {
+  --color-bg: #1e1e1e;
+  --color-card-bg: #2b2b2b;
+  --color-text: #f5f5f5;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--color-bg);
+  color: var(--color-text);
+  margin: 0;
+}
+
+.card {
+  background: var(--color-card-bg);
+  box-shadow: var(--card-shadow);
+  border: none;
+  border-radius: 8px;
+}
+
+.card-body {
+  padding: var(--spacing);
+}
+
+.card-header,
+.card-footer {
+  background: var(--color-card-bg);
+  border: none;
+  padding: calc(var(--spacing) * 0.75) var(--spacing);
+}
+
+.pie-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  justify-content: center;
+}
+
+.pie-grid > div {
+  flex: 1 1 250px;
+  max-width: 300px;
+}
