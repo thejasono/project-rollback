@@ -10,9 +10,6 @@ __pycache__/
 .env
 *.env
 
-# Heavy or generated data
-docs/
-
 
 # Misc
 *.log
