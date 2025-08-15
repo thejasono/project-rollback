@@ -1,5 +1,6 @@
 import { Pie } from "react-chartjs-2";
 import "chart.js/auto";
+import ChartCard from "./ChartCard.jsx";
 
 export default function AllocationPie({ before = {}, after = {} }) {
   const labels = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
@@ -10,15 +11,21 @@ export default function AllocationPie({ before = {}, after = {} }) {
   const options = { plugins: { legend: { position: "bottom" } } };
 
   return (
-    <div className="d-flex flex-wrap gap-4">
-      <div style={{ maxWidth: "300px" }}>
-        <h6 className="text-center">Before</h6>
-        <Pie data={{ labels, datasets: [{ data: beforeData, backgroundColor }] }} options={options} />
+    <ChartCard
+      title="Asset Allocation"
+      description="Portfolio weights before and after optimization."
+      info="Compare allocation changes across assets."
+    >
+      <div className="d-flex flex-wrap gap-4">
+        <div style={{ maxWidth: "300px" }}>
+          <h6 className="text-center">Before</h6>
+          <Pie data={{ labels, datasets: [{ data: beforeData, backgroundColor }] }} options={options} />
+        </div>
+        <div style={{ maxWidth: "300px" }}>
+          <h6 className="text-center">After</h6>
+          <Pie data={{ labels, datasets: [{ data: afterData, backgroundColor }] }} options={options} />
+        </div>
       </div>
-      <div style={{ maxWidth: "300px" }}>
-        <h6 className="text-center">After</h6>
-        <Pie data={{ labels, datasets: [{ data: afterData, backgroundColor }] }} options={options} />
-      </div>
-    </div>
+    </ChartCard>
   );
 }

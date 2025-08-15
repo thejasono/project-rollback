@@ -9,6 +9,7 @@ import CumulativeReturns from "./components/CumulativeReturns.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
 import ChatbotPanel from "./components/ChatbotPanel.jsx";
+import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import { runOptimization } from "./services/api.js";
 
 export default function App() {
@@ -70,7 +71,10 @@ export default function App() {
       </div>
       <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
       {(beforeMetrics || afterMetrics) && (
-        <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
+        <>
+          <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
+          <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
+        </>
       )}
       <div className="row my-4">
         <div className="col-md-6 mb-4 mb-md-0">

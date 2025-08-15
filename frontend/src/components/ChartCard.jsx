@@ -1,0 +1,37 @@
+import { useEffect, useRef } from "react";
+import { Tooltip } from "bootstrap";
+
+export default function ChartCard({ title, description, info, children }) {
+  const infoRef = useRef(null);
+
+  useEffect(() => {
+    if (infoRef.current) {
+      const tooltip = new Tooltip(infoRef.current);
+      return () => tooltip.dispose();
+    }
+  }, []);
+
+  return (
+    <div className="card h-100">
+      <div className="card-body">
+        <h5 className="card-title d-flex align-items-center">
+          <span>{title}</span>
+          {info && (
+            <span
+              ref={infoRef}
+              className="ms-2 text-muted"
+              data-bs-toggle="tooltip"
+              data-bs-placement="right"
+              title={info}
+              style={{ cursor: "pointer" }}
+            >
+              ℹ️
+            </span>
+          )}
+        </h5>
+        {description && <p className="card-text">{description}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}

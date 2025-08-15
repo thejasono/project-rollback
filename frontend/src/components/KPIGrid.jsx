@@ -16,33 +16,43 @@ export default function KPIGrid({ before = {}, after = {} }) {
     return digits === 0 ? `${Math.round(num)}` : num.toFixed(digits);
   }
 
-  const cards = [
-    { title: "Before", data: before },
-    { title: "After", data: after }
-  ];
+  function delta(beforeVal, afterVal, row) {
+    if (beforeVal == null || afterVal == null) return "—";
+    const diff = afterVal - beforeVal;
+    const sign = diff > 0 ? "+" : "";
+    return `${sign}${format(diff, row)}`;
+  }
 
   return (
-    <div className="row row-cols-1 row-cols-md-2 g-4">
-      {cards.map(({ title, data }) => (
-        <div className="col" key={title}>
-          <div className="card h-100">
-            <div className="card-body">
-              <h5 className="card-title">{title}</h5>
-              <ul className="list-unstyled mb-0">
-                {rows.map((row) => (
-                  <li
-                    key={row.key}
-                    className="d-flex justify-content-between"
-                  >
-                    <span>{row.label}</span>
-                    <span>{format(data[row.key], row)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      ))}
+    <div className="table-responsive">
+      <table className="table table-striped">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Before</th>
+            <th>After</th>
+            <th>Δ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const diff =
+              after[row.key] !== undefined && before[row.key] !== undefined
+                ? after[row.key] - before[row.key]
+                : null;
+            return (
+              <tr key={row.key}>
+                <td>{row.label}</td>
+                <td>{format(before[row.key], row)}</td>
+                <td>{format(after[row.key], row)}</td>
+                <td className={diff > 0 ? "text-success" : diff < 0 ? "text-danger" : ""}>
+                  {delta(before[row.key], after[row.key], row)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

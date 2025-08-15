@@ -1,5 +1,6 @@
 import { Bar } from "react-chartjs-2";
 import "chart.js/auto";
+import ChartCard from "./ChartCard.jsx";
 
 export default function RiskContributionBar({ before = {}, after = {} }) {
   const labels = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
@@ -27,5 +28,13 @@ export default function RiskContributionBar({ before = {}, after = {} }) {
     },
   };
 
-  return <Bar data={{ labels, datasets }} options={options} />;
+  return (
+    <ChartCard
+      title="Risk Contribution"
+      description="Each asset's contribution to total risk."
+      info="Bars compare risk share before and after optimization."
+    >
+      <Bar data={{ labels, datasets }} options={options} />
+    </ChartCard>
+  );
 }
