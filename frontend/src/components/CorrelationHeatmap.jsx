@@ -1,4 +1,5 @@
 import Plot from "react-plotly.js";
+import ChartCard from "./ChartCard.jsx";
 
 export default function CorrelationHeatmap({ tickers = [], matrix = [] }) {
   if (!tickers.length || !matrix.length) return null;
@@ -19,5 +20,13 @@ export default function CorrelationHeatmap({ tickers = [], matrix = [] }) {
     yaxis: { automargin: true },
     height: 400,
   };
-  return <Plot data={data} layout={layout} />;
+  return (
+    <ChartCard
+      title="Correlation Heatmap"
+      description="Relationship between asset returns."
+      info="Red/blue colors indicate positive or negative correlations."
+    >
+      <Plot data={data} layout={layout} />
+    </ChartCard>
+  );
 }

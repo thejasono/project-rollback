@@ -1,5 +1,6 @@
 import { Line } from "react-chartjs-2";
 import "chart.js/auto";
+import ChartCard from "./ChartCard.jsx";
 
 export default function CumulativeReturns({ before = [], after = [] }) {
   const beforeMap = new Map(before.map(p => [p.date, p.value]));
@@ -37,6 +38,14 @@ export default function CumulativeReturns({ before = [], after = [] }) {
     plugins: { legend: { position: "bottom" } }
   };
 
-  return <Line data={{ labels, datasets }} options={options} />;
+  return (
+    <ChartCard
+      title="Cumulative Returns"
+      description="Growth of $1 before and after optimization."
+      info="Tracks portfolio value over time."
+    >
+      <Line data={{ labels, datasets }} options={options} />
+    </ChartCard>
+  );
 }
 

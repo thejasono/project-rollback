@@ -1,5 +1,6 @@
 import { Scatter } from "react-chartjs-2";
 import "chart.js/auto";
+import ChartCard from "./ChartCard.jsx";
 
 export default function EfficientFrontierChart({ frontier = [], before = {}, after = {} }) {
   if (!frontier.length) return null;
@@ -35,5 +36,13 @@ export default function EfficientFrontierChart({ frontier = [], before = {}, aft
       y: { title: { display: true, text: "Return" } },
     },
   };
-  return <Scatter data={{ datasets }} options={options} />;
+  return (
+    <ChartCard
+      title="Efficient Frontier"
+      description="Risk-return trade-off for optimal portfolios."
+      info="Points on the curve show expected return for a given risk."
+    >
+      <Scatter data={{ datasets }} options={options} />
+    </ChartCard>
+  );
 }
