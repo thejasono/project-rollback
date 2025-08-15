@@ -30,13 +30,13 @@ except Exception:  # minimal fallback implementations
 
 try:  # pragma: no cover - optional dependency
     from retrieve import retrieve  # type: ignore
-except Exception:  # fallback when heavy deps missing
+except Exception:
     def retrieve(query: str):  # type: ignore
         return []
 
 try:  # pragma: no cover - optional dependency
     from ollama_chat import call_ollama  # type: ignore
-except Exception:  # fallback stub
+except Exception:
     def call_ollama(prompt: str) -> str:  # type: ignore
         return ""
 
