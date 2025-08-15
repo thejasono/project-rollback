@@ -21,10 +21,24 @@ export default function RiskContributionBar({ before = {}, after = {} }) {
   ];
 
   const options = {
-    plugins: { legend: { position: "bottom" } },
+    plugins: {
+      legend: { position: "bottom" },
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            `${context.dataset.label}: ${(context.parsed.y * 100).toFixed(2)}%`,
+        },
+      },
+    },
     scales: {
       x: { title: { display: true, text: "Asset" } },
-      y: { beginAtZero: true, title: { display: true, text: "Contribution" } },
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: "Contribution (%)" },
+        ticks: {
+          callback: (val) => `${val * 100}%`,
+        },
+      },
     },
   };
 

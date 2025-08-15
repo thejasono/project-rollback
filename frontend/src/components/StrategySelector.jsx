@@ -5,8 +5,7 @@ export default function StrategySelector({ value, onChange }) {
     "mean_variance",
     "max_sharpe",
     "min_variance",
-    "risk_parity",
-    "black_litterman"
+    "risk_parity"
   ];
 
   return (

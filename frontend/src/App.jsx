@@ -2,8 +2,6 @@ import { useState } from "react";
 import CSVUpload from "./components/CsvUpload.jsx";
 import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
-import KPIGrid from "./components/KPIGrid.jsx";
-import EfficientFrontierChart from "./components/EfficientFrontierChart.jsx";
 import AllocationPie from "./components/AllocationPie.jsx";
 import CumulativeReturns from "./components/CumulativeReturns.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
@@ -21,7 +19,6 @@ export default function App() {
   const [afterWeights, setAfterWeights] = useState(null);
   const [riskContribBefore, setRiskContribBefore] = useState(null);
   const [riskContribAfter, setRiskContribAfter] = useState(null);
-  const [frontier, setFrontier] = useState(null);
   const [cumulative, setCumulative] = useState(null);
   const [correlation, setCorrelation] = useState(null);
 
@@ -55,7 +52,6 @@ export default function App() {
       setAfterWeights(data.optimized_weights || null);
       setRiskContribBefore(data.risk_contrib_before || null);
       setRiskContribAfter(data.risk_contrib_after || null);
-      setFrontier(data.frontier || null);
       setCumulative(data.cumulative || null);
       setCorrelation(data.correlation || null);
     } catch (err) {
@@ -70,22 +66,12 @@ export default function App() {
         <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
       </div>
       <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
-      <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
       <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
-      <div className="row my-4">
-        <div className="col-md-6 mb-4 mb-md-0">
-          <EfficientFrontierChart
-            frontier={frontier || []}
-            before={beforeMetrics || {}}
-            after={afterMetrics || {}}
-          />
+      {(beforeWeights || afterWeights) && (
+        <div className="my-4 d-flex justify-content-center">
+          <AllocationPie before={beforeWeights || {}} after={afterWeights || {}} />
         </div>
-        <div className="col-md-6">
-          {(beforeWeights || afterWeights) && (
-            <AllocationPie before={beforeWeights || {}} after={afterWeights || {}} />
-          )}
-        </div>
-      </div>
+      )}
       <div className="row my-4">
         <div className="col-md-6 mb-4 mb-md-0">
           {cumulative && (
