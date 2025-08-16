@@ -8,6 +8,7 @@ import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
 import ChatbotPanel from "./components/ChatbotPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
+import KPIGrid from "./components/KPIGrid.jsx";
 import { runOptimization } from "./services/api.js";
 
 export default function App() {
@@ -21,6 +22,28 @@ export default function App() {
   const [riskContribAfter, setRiskContribAfter] = useState(null);
   const [cumulative, setCumulative] = useState(null);
   const [correlation, setCorrelation] = useState(null);
+
+  const STRATEGY_DESCRIPTIONS = {
+    mean_variance:
+      "Mean variance measures the trade-off between expected return and portfolio variance; we want an allocation that balances risk and reward, ideally yielding diversified exposure.",
+    max_sharpe:
+      "Max Sharpe targets the highest return per unit of risk; we want allocations that drive the Sharpe ratio higher, ideally indicating efficient risk usage.",
+    min_variance:
+      "Minimum variance aims for the lowest possible portfolio volatility; we want allocations that dampen fluctuations, ideally resulting in a very stable portfolio.",
+    risk_parity:
+      "Risk parity equalizes each asset’s risk contribution; we want allocations where each slice contributes similarly to total risk, ideally avoiding concentration.",
+  };
+
+  const DEFAULT_DESCRIPTION =
+    "Configure your strategy parameters and run the optimization to see results.";
+
+  function getStrategyDescription(strategy) {
+    try {
+      return STRATEGY_DESCRIPTIONS[strategy] || DEFAULT_DESCRIPTION;
+    } catch (e) {
+      return DEFAULT_DESCRIPTION;
+    }
+  }
 
   const handleRun = async ({ strategy, params }) => {
     if (!normalizedPath) {
@@ -42,7 +65,6 @@ export default function App() {
         return: data.return,
         risk: data.risk,
         sharpe: data.sharpe,
-        sortino: data.sortino,
         max_drawdown: data.max_drawdown,
         assets_held: data.optimized_weights
           ? Object.keys(data.optimized_weights).length
@@ -65,7 +87,17 @@ export default function App() {
       <div className="mb-3" style={{ maxWidth: "300px" }}>
         <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
       </div>
-      <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
+      <div className="row mb-3">
+        <div className="col-md-6">
+          <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
+        </div>
+        <div className="col-md-6 d-flex align-items-center">
+          <p className="mb-0">{getStrategyDescription(selectedStrategy)}</p>
+        </div>
+      </div>
+      {(beforeMetrics || afterMetrics) && (
+        <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
+      )}
       <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
       {(beforeWeights || afterWeights) && (
         <div className="my-4 d-flex justify-content-center">

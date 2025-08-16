@@ -43,7 +43,7 @@ body {
 
 .pie-grid {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--spacing);
   justify-content: center;
 }
@@ -61,7 +61,7 @@ body {
 }
 
 .allocation-wrapper {
-  width: 400px;
+  width: 800px;
   height: 400px;
   margin: 0 auto;
 }
