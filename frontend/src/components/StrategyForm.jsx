@@ -18,6 +18,23 @@ const STRATEGY_FIELDS = {
   ]
 };
 
+const HELP_TEXTS = {
+  risk_parity: {
+    min_weight:
+      "Weight is the fraction of total capital allocated to an asset. Setting min and max bounds controls concentration. Example: 0.10 means 10% of your portfolio goes into the asset.",
+    max_weight:
+      "Weight is the fraction of total capital allocated to an asset. Setting min and max bounds controls concentration. Example: 0.10 means 10% of your portfolio goes into the asset."
+  },
+  mean_variance: {
+    target_return:
+      "Sets the desired annualized portfolio return the optimizer should aim for. Example: 0.08 for an 8% target."
+  },
+  max_sharpe: {
+    risk_free_rate:
+      "Typical return of a safe asset such as a Treasury bill. The Sharpe ratio uses this as a baseline. Example: 0.02 represents a 2% Treasury yield."
+  }
+};
+
 export default function StrategyForm({ strategy, onRun, initialParams = {} }) {
   const [values, setValues] = useState(() => ({
     target_return: initialParams.target_return ?? "",
@@ -80,55 +97,59 @@ export default function StrategyForm({ strategy, onRun, initialParams = {} }) {
 
   return (
     <form onSubmit={handleSubmit} className="mb-3">
-      {fields.map((f) => (
-        <div className="mb-3" key={f.name}>
-          {f.type === "checkbox" ? (
-            <div className="form-check">
-              <input
-                className="form-check-input"
-                type="checkbox"
-                id={f.name}
-                name={f.name}
-                checked={!!values[f.name]}
-                onChange={handleChange}
-              />
-              <label className="form-check-label" htmlFor={f.name}>
-                {f.label}
-              </label>
-            </div>
-          ) : f.type === "json" ? (
-            <>
-              <label className="form-label" htmlFor={f.name}>
-                {f.label}
-              </label>
-              <textarea
-                id={f.name}
-                name={f.name}
-                className="form-control"
-                value={values[f.name]}
-                onChange={handleChange}
-              />
-            </>
-          ) : (
-            <>
-              <label className="form-label" htmlFor={f.name}>
-                {f.label}
-              </label>
-              <input
-                id={f.name}
-                name={f.name}
-                type="number"
-                className="form-control"
-                value={values[f.name]}
-                onChange={handleChange}
-              />
-            </>
-          )}
-          {errors[f.name] && (
-            <div className="text-danger small">{errors[f.name]}</div>
-          )}
-        </div>
-      ))}
+      {fields.map((f) => {
+        const helpText = HELP_TEXTS[strategy]?.[f.name];
+        return (
+          <div className="mb-3" key={f.name}>
+            {f.type === "checkbox" ? (
+              <div className="form-check">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  id={f.name}
+                  name={f.name}
+                  checked={!!values[f.name]}
+                  onChange={handleChange}
+                />
+                <label className="form-check-label" htmlFor={f.name}>
+                  {f.label}
+                </label>
+              </div>
+            ) : f.type === "json" ? (
+              <>
+                <label className="form-label" htmlFor={f.name}>
+                  {f.label}
+                </label>
+                <textarea
+                  id={f.name}
+                  name={f.name}
+                  className="form-control"
+                  value={values[f.name]}
+                  onChange={handleChange}
+                />
+              </>
+            ) : (
+              <>
+                <label className="form-label" htmlFor={f.name}>
+                  {f.label}
+                </label>
+                <input
+                  id={f.name}
+                  name={f.name}
+                  type="number"
+                  className="form-control"
+                  value={values[f.name]}
+                  onChange={handleChange}
+                />
+              </>
+            )}
+            {helpText && <div className="form-text">{helpText}</div>}
+            {errors[f.name] && (
+              <div className="text-danger small">{errors[f.name]}</div>
+            )}
+          </div>
+        );
+      })}
       <button type="submit" className="btn btn-success">
         Run
       </button>
