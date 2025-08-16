@@ -3,7 +3,6 @@ export default function OptimizationSummary({ before = {}, after = {} }) {
     { label: "Return", key: "return", percent: true },
     { label: "Risk", key: "risk", percent: true },
     { label: "Sharpe", key: "sharpe" },
-    { label: "Sortino", key: "sortino" },
     { label: "Max Drawdown", key: "max_drawdown", percent: true },
     { label: "Assets Held", key: "assets_held", digits: 0 }
   ];
