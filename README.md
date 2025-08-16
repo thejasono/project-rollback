@@ -22,14 +22,17 @@ The command builds all images and launches the frontend on port **8080**, the op
 ### Run components manually
 
 #### Frontend
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
 The development server defaults to http://localhost:5173.
 
 #### Portfolio Engine
+
 ```bash
 cd summerprojectcodex
 python -m venv venv
@@ -37,9 +40,11 @@ source venv/bin/activate  # On Windows use `venv\Scripts\activate`
 pip install -r requirements.txt
 python app.py
 ```
+
 This starts the Flask API for normalization and optimization on port **5000**.
 
 #### Chatbot
+
 ```bash
 cd AI_chatbot
 python -m venv venv
@@ -47,6 +52,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 python server.py
 ```
+
 The chatbot service exposes `/health` and question answering endpoints on port **8000**.
 
 ## Repository Structure
