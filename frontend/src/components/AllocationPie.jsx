@@ -28,20 +28,24 @@ export default function AllocationPie({ before = {}, after = {} }) {
         description="Portfolio weights before and after optimization."
         info="Compare allocation changes across assets."
       >
-        <div className="pie-grid h-100">
-          <div className="h-100">
+        <div className="pie-grid">
+          <div className="pie-column">
             <h6 className="text-center">Before</h6>
-            <Pie
-              data={{ labels, datasets: [{ data: beforeData, backgroundColor }] }}
-              options={options}
-            />
+            <div className="pie-chart">
+              <Pie
+                data={{ labels, datasets: [{ data: beforeData, backgroundColor }] }}
+                options={options}
+              />
+            </div>
           </div>
-          <div className="h-100">
+          <div className="pie-column">
             <h6 className="text-center">After</h6>
-            <Pie
-              data={{ labels, datasets: [{ data: afterData, backgroundColor }] }}
-              options={options}
-            />
+            <div className="pie-chart">
+              <Pie
+                data={{ labels, datasets: [{ data: afterData, backgroundColor }] }}
+                options={options}
+              />
+            </div>
           </div>
         </div>
       </ChartCard>

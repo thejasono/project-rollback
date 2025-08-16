@@ -11,6 +11,19 @@ import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
 import { runOptimization } from "./services/api.js";
 
+function normalizePercent(value) {
+  const num = Number(value);
+  if (Number.isNaN(num)) return null;
+  return Math.abs(num) > 1 ? num / 100 : num;
+}
+
+function normalizeObject(obj) {
+  if (!obj) return null;
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, normalizePercent(v)])
+  );
+}
+
 export default function App() {
   const [selectedStrategy, setSelectedStrategy] = useState("mean_variance");
   const [normalizedPath, setNormalizedPath] = useState(null);
@@ -60,20 +73,23 @@ export default function App() {
       });
       const data = res.data || {};
       console.log("optimize response", data);
-      setBeforeMetrics({ return: data.current_return, risk: data.current_risk });
+      setBeforeMetrics({
+        return: normalizePercent(data.current_return),
+        risk: normalizePercent(data.current_risk),
+      });
       setAfterMetrics({
-        return: data.return,
-        risk: data.risk,
+        return: normalizePercent(data.return),
+        risk: normalizePercent(data.risk),
         sharpe: data.sharpe,
-        max_drawdown: data.max_drawdown,
+        max_drawdown: normalizePercent(data.max_drawdown),
         assets_held: data.optimized_weights
           ? Object.keys(data.optimized_weights).length
           : undefined,
       });
-      setBeforeWeights(data.current_weights || null);
-      setAfterWeights(data.optimized_weights || null);
-      setRiskContribBefore(data.risk_contrib_before || null);
-      setRiskContribAfter(data.risk_contrib_after || null);
+      setBeforeWeights(normalizeObject(data.current_weights));
+      setAfterWeights(normalizeObject(data.optimized_weights));
+      setRiskContribBefore(normalizeObject(data.risk_contrib_before));
+      setRiskContribAfter(normalizeObject(data.risk_contrib_after));
       setCumulative(data.cumulative || null);
       setCorrelation(data.correlation || null);
     } catch (err) {
