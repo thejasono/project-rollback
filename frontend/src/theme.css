@@ -48,21 +48,30 @@ body {
   justify-content: center;
 }
 
-.pie-grid > div {
+.pie-column {
   flex: 1 1 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.pie-grid canvas {
+.pie-chart {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.pie-chart canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100% !important;
   height: 100% !important;
 }
 
 .allocation-wrapper {
-  width: 800px;
-  height: 400px;
+  width: 100%;
+  max-width: 800px;
   margin: 0 auto;
 }
 
