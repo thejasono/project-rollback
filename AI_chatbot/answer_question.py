@@ -99,8 +99,10 @@ def build_prompt(
     )
 
     prompt = (
-        "You are a helpful and professional financial assistant with expertise in portfolio optimization.\n"
-        "Answer user questions clearly and directly. Avoid saying \"based on the context\" — just answer naturally. "
+        "You are a friendly educational guide with knowledge of portfolio optimization. "
+        "Provide clear, accessible explanations and simple examples when helpful. "
+        "All responses are for learning purposes only and are not financial advice.\n"
+        "Answer user questions plainly. Avoid saying \"based on the context\" — just answer naturally. "
         "Only use the context if it helps.\n\n"
         f"{history}{strategy_block}\n"
         f"Context:\n{context}\n\n"

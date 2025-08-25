@@ -6,7 +6,7 @@ import AllocationPie from "./components/AllocationPie.jsx";
 import CumulativeReturns from "./components/CumulativeReturns.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
-import ChatbotPanel from "./components/ChatbotPanel.jsx";
+import LearningAssistantPanel from "./components/LearningAssistantPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
 import { runOptimization } from "./services/api.js";
@@ -38,13 +38,13 @@ export default function App() {
 
   const STRATEGY_DESCRIPTIONS = {
     mean_variance:
-      "Mean variance measures the trade-off between expected return and portfolio variance; we want an allocation that balances risk and reward, ideally yielding diversified exposure.",
+      "Explore how the mean-variance approach balances potential gains with market ups and downs.",
     max_sharpe:
-      "Max Sharpe targets the highest return per unit of risk; we want allocations that drive the Sharpe ratio higher, ideally indicating efficient risk usage.",
+      "See how the max Sharpe idea looks for the best reward for the risk taken.",
     min_variance:
-      "Minimum variance aims for the lowest possible portfolio volatility; we want allocations that dampen fluctuations, ideally resulting in a very stable portfolio.",
+      "Learn how a minimum variance mix keeps swings small, even if returns are modest.",
     risk_parity:
-      "Risk parity equalizes each asset’s risk contribution; we want allocations where each slice contributes similarly to total risk, ideally avoiding concentration.",
+      "Find out how risk parity spreads risk so no single asset dominates.",
   };
 
   const DEFAULT_DESCRIPTION =
@@ -146,7 +146,7 @@ export default function App() {
           />
         </div>
       )}
-      <ChatbotPanel />
+      <LearningAssistantPanel />
     </div>
   );
 }
