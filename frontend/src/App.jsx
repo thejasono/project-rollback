@@ -38,13 +38,13 @@ export default function App() {
 
   const STRATEGY_DESCRIPTIONS = {
     mean_variance:
-      "Explore how the mean-variance approach balances potential gains with market ups and downs.",
+      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the KPIGrid shows before/after risk and return, the allocation pie highlights weight shifts, and the risk bars reveal how each asset's contribution changes.",
     max_sharpe:
-      "See how the max Sharpe idea looks for the best reward for the risk taken.",
+      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. You'll see the Sharpe ratio and risk/return metrics update in the KPIGrid alongside new weight allocations and risk contribution bars.",
     min_variance:
-      "Learn how a minimum variance mix keeps swings small, even if returns are modest.",
+      "Minimum Variance concentrates on reducing total portfolio swings. The app displays lower risk in the KPIGrid and illustrates allocation and risk contribution adjustments that achieve this steadier profile.",
     risk_parity:
-      "Find out how risk parity spreads risk so no single asset dominates.",
+      "Risk Parity aims for equal risk contributions across assets. After optimization, the risk contribution bars level out and the allocation chart shows the weight adjustments and any shifts in overall risk or return.",
   };
 
   const DEFAULT_DESCRIPTION =

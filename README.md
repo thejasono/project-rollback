@@ -67,3 +67,45 @@ portfolio-optimizer/
 ```
 
 Each component contains its own tests and environment configuration.
+
+## Strategy Examples
+
+The examples below illustrate what the app might display after running each optimization. Numbers are hypothetical and for learning purposes only – they are not financial advice.
+
+### Mean‑Variance Optimization
+
+|              | Return | Risk | Allocation |
+|--------------|-------:|----:|-----------|
+| Starting     | 8%     | 12% | Stock A 50%, Stock B 50% |
+| Optimized    | 7.5%   | 9%  | Stock A 40%, Stock B 60% |
+
+The KPIGrid compares before/after risk and return, the allocation pie shows the weight shift toward Stock B, and the risk contribution bars reveal how each asset's influence changed.
+
+### Max Sharpe
+
+|              | Return | Risk | Sharpe | Allocation |
+|--------------|-------:|----:|-------:|-----------|
+| Starting     | 8%     | 12% | 0.60   | Stock A 50%, Stock B 50% |
+| Optimized    | 9%     | 11% | 0.73   | Stock A 35%, Stock B 65% |
+
+Running this strategy moves the portfolio along the efficient frontier and the KPIGrid highlights the improved Sharpe ratio alongside new weights and risk contributions.
+
+### Minimum Variance
+
+|              | Return | Risk | Allocation |
+|--------------|-------:|----:|-----------|
+| Starting     | 8%     | 12% | Stock A 50%, Stock B 50% |
+| Optimized    | 6%     | 8%  | Stock A 30%, Stock B 70% |
+
+The efficient frontier shifts toward lower volatility, while the KPIGrid and charts confirm reduced risk at the cost of return.
+
+### Risk Parity
+
+|              | Risk Contribution | Allocation |
+|--------------|-----------------:|-----------|
+| Starting     | Stock A 60%, Stock B 40% | Stock A 50%, Stock B 50% |
+| Optimized    | Stock A 50%, Stock B 50% | Stock A 45%, Stock B 55% |
+
+The risk contribution bars balance out and the KPIGrid notes any overall risk/return change, demonstrating how weights adjust to equalize risk.
+
+These scenarios are provided solely to help understand the system's outputs.
