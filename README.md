@@ -81,6 +81,9 @@ The examples below illustrate what the app might display after running each opti
 
 The KPIGrid compares before/after risk and return, the allocation pie shows the weight shift toward Stock B, and the risk contribution bars reveal how each asset's influence changed.
 
+#### Retail Interpretation
+The optimized mix lowers risk but shaves some return. Rebalancing to these weights may lead to trading fees and taxable events, and with only two stocks diversification is limited. Historical performance does not guarantee future results; use this output for learning purposes only.
+
 ### Max Sharpe
 
 |              | Return | Risk | Sharpe | Allocation |
@@ -89,6 +92,9 @@ The KPIGrid compares before/after risk and return, the allocation pie shows the 
 | Optimized    | 9%     | 11% | 0.73   | Stock A 35%, Stock B 65% |
 
 Running this strategy moves the portfolio along the efficient frontier and the KPIGrid highlights the improved Sharpe ratio alongside new weights and risk contributions.
+
+#### Retail Interpretation
+A higher Sharpe ratio means more return per unit of risk, but chasing it through rebalancing can incur trading costs and taxes. The example uses just two assets, so diversification remains narrow, and past Sharpe values may not persist. This scenario is for learning purposes only and not a forecast.
 
 ### Minimum Variance
 
@@ -99,6 +105,9 @@ Running this strategy moves the portfolio along the efficient frontier and the K
 
 The efficient frontier shifts toward lower volatility, while the KPIGrid and charts confirm reduced risk at the cost of return.
 
+#### Retail Interpretation
+Lower volatility can ease portfolio swings, yet rebalancing toward this mix might trigger fees and tax implications. With limited assets the diversification benefit is small, and there is no assurance that calm past data will continue. Use these numbers for learning, not as future guarantees.
+
 ### Risk Parity
 
 |              | Risk Contribution | Allocation |
@@ -107,5 +116,8 @@ The efficient frontier shifts toward lower volatility, while the KPIGrid and cha
 | Optimized    | Stock A 50%, Stock B 50% | Stock A 45%, Stock B 55% |
 
 The risk contribution bars balance out and the KPIGrid notes any overall risk/return change, demonstrating how weights adjust to equalize risk.
+
+#### Retail Interpretation
+Equal risk contributions can help avoid concentration, yet maintaining this balance may involve trading costs and tax considerations. With only two holdings diversification is still limited, and shifting correlations could change outcomes. Past results are not predictive; this example is for learning purposes only.
 
 These scenarios are provided solely to help understand the system's outputs.
