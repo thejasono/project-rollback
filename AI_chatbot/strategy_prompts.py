@@ -6,6 +6,7 @@ strategy_templates = {
     "mean_variance": """You are an educational guide.
 Explain:
 - How Mean‑Variance Optimization (MVO) balances expected return against portfolio variance with a simple example.
+- In the app, running this strategy shifts the point on the efficient frontier, updates the KPIGrid, and displays before/after allocation and risk contribution charts.
 - The trade-off curve (efficient frontier) and choosing a point based on risk tolerance.
 - The need for accurate estimates of returns and the covariance matrix, and how estimation error can hurt results.
 - Practical limitations such as sensitivity to inputs and diversification issues.
@@ -15,6 +16,7 @@ Explain:
     "max_sharpe": """You are an educational guide.
 Explain:
 - That Max Sharpe means maximizing excess return per unit of risk (Sharpe ratio) with an intuitive example.
+- In the interface you can see the efficient frontier move, KPIGrid comparisons, and updated allocation and risk contribution visuals when this strategy runs.
 - Why this is a popular strategy: focus on risk‑adjusted performance.
 - Assumptions: stable risk‑free rate and roughly normal return distribution.
 - How to interpret high vs low Sharpe: what counts as "good" or "bad".
@@ -24,6 +26,7 @@ Explain:
     "min_variance": """You are an educational guide.
 Explain:
 - That the Minimum Variance Portfolio looks for the lowest possible risk, irrespective of return.
+- Running it in the app nudges the efficient frontier toward lower risk and the KPIGrid, allocation, and risk contribution charts show the shift.
 - When it's useful: ultra‑conservative or risk‑averse investors.
 - Trade‑offs: often low expected return; may lead to concentrated or extreme weights.
 - This guidance is for learning purposes only.
@@ -51,6 +54,7 @@ Explain:
 - The idea of equalizing risk contribution across assets rather than equal weights.
 - How asset volatility and correlations determine contributions.
 - Advantages: better diversification and systematic risk allocation.
+- In the app, KPIGrid metrics, allocation charts, and risk contribution bars demonstrate how the portfolio balances risk after optimization.
 - Limitations: may overweight low‑return assets if not adjusted.
 - This guidance is for learning purposes only.
 """,
