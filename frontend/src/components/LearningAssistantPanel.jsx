@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { chatSend } from "../services/api.js";
 
-export default function ChatbotPanel() {
+export default function LearningAssistantPanel() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -38,7 +38,7 @@ export default function ChatbotPanel() {
 
   return (
     <div className="my-4">
-      <h2>Chatbot</h2>
+      <h2>Learning Assistant</h2>
 
       <div
         className="border p-2 mb-2"
@@ -71,7 +71,7 @@ export default function ChatbotPanel() {
           className="form-control me-2"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Type a message…"
+          placeholder="Ask a question…"
         />
         <button className="btn btn-secondary" disabled={loading}>
           Send
