@@ -39,19 +39,19 @@ export default function App() {
   const STRATEGY_DESCRIPTIONS = {
     mean_variance: [
       "Explore how the mean‑variance approach balances potential gains with market ups and downs.",
-      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the summary table compares before/after risk and return, the cumulative returns chart tracks performance, the allocation pie highlights weight shifts, and the correlation tracker reveals relationships among assets. For learning purposes only.",
+      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the summary table compares before/after risk and return, the cumulative returns chart tracks performance, the allocation pie highlights weight shifts, and the correlation tracker reveals relationships among assets. Historical data doesn't guarantee future results, and rebalancing to these weights can trigger trading fees and taxes, so match any changes to your own risk tolerance. For learning purposes only.",
     ],
     max_sharpe: [
       "See how the max Sharpe idea looks for the best reward for the risk taken.",
-      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. The summary table updates the Sharpe ratio along with risk and return, the cumulative returns chart shows the new path, the allocation pie tilts toward higher risk‑adjusted assets, and the correlation tracker illustrates how assets interact. For learning purposes only.",
+      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. The summary table updates the Sharpe ratio along with risk and return, the cumulative returns chart shows the new path, the allocation pie tilts toward higher risk‑adjusted assets, and the correlation tracker illustrates how assets interact. Historical performance may not persist, and rebalancing toward higher Sharpe targets can incur fees and taxes, so ensure the mix fits your personal risk tolerance. For learning purposes only.",
     ],
     min_variance: [
       "Learn how a minimum‑variance mix keeps swings small, even if returns are modest.",
-      "Minimum Variance focuses on reducing total portfolio volatility. The summary table displays the drop in risk, the cumulative returns chart reflects a steadier ride, the allocation pie reallocates toward diversifiers, and the correlation tracker helps you see which assets offset one another. For learning purposes only.",
+      "Minimum Variance focuses on reducing total portfolio volatility. The summary table displays the drop in risk, the cumulative returns chart reflects a steadier ride, the allocation pie reallocates toward diversifiers, and the correlation tracker helps you see which assets offset one another. Calm past data doesn't promise future stability, and shifting weights may trigger trading costs and taxes, so check that the lower-risk mix still aligns with your tolerance. For learning purposes only.",
     ],
     risk_parity: [
       "Find out how risk parity spreads risk so no single asset dominates.",
-      "Risk Parity aims for similar risk contributions from each asset. After optimization, the summary table reports overall risk and return, the cumulative returns chart traces the balanced portfolio, the allocation pie shows weight adjustments, and the correlation tracker highlights how assets share risk. For learning purposes only.",
+      "Risk Parity aims for similar risk contributions from each asset. After optimization, the summary table reports overall risk and return, the cumulative returns chart traces the balanced portfolio, the allocation pie shows weight adjustments, and the correlation tracker highlights how assets share risk. Asset relationships can change over time and rebalancing to equalize risk may incur fees and taxes, so consider whether the balance suits your own risk comfort. For learning purposes only.",
     ],
   };
 

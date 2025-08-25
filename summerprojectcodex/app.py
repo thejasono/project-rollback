@@ -7,8 +7,11 @@ import pandas as pd
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-NORMALIZED_DIR = os.path.join(BASE_DIR, "normalized")
-DATA_DIR = os.path.join(BASE_DIR, "data")
+PROJECT_ROOT = os.path.dirname(BASE_DIR)
+NORMALIZED_DIR = os.path.join(PROJECT_ROOT, "normalized")
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+os.makedirs(NORMALIZED_DIR, exist_ok=True)
+os.makedirs(DATA_DIR, exist_ok=True)
 
 
 def is_safe_path(path: str, base: str) -> bool:
