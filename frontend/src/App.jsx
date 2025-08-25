@@ -37,14 +37,22 @@ export default function App() {
   const [correlation, setCorrelation] = useState(null);
 
   const STRATEGY_DESCRIPTIONS = {
-    mean_variance:
-      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the KPIGrid shows before/after risk and return, the allocation pie highlights weight shifts, and the risk bars reveal how each asset's contribution changes.",
-    max_sharpe:
-      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. You'll see the Sharpe ratio and risk/return metrics update in the KPIGrid alongside new weight allocations and risk contribution bars.",
-    min_variance:
-      "Minimum Variance concentrates on reducing total portfolio swings. The app displays lower risk in the KPIGrid and illustrates allocation and risk contribution adjustments that achieve this steadier profile.",
-    risk_parity:
-      "Risk Parity aims for equal risk contributions across assets. After optimization, the risk contribution bars level out and the allocation chart shows the weight adjustments and any shifts in overall risk or return.",
+    mean_variance: [
+      "Explore how the mean‑variance approach balances potential gains with market ups and downs.",
+      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the summary table compares before/after risk and return, the cumulative returns chart tracks performance, the allocation pie highlights weight shifts, and the correlation tracker reveals relationships among assets. For learning purposes only.",
+    ],
+    max_sharpe: [
+      "See how the max Sharpe idea looks for the best reward for the risk taken.",
+      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. The summary table updates the Sharpe ratio along with risk and return, the cumulative returns chart shows the new path, the allocation pie tilts toward higher risk‑adjusted assets, and the correlation tracker illustrates how assets interact. For learning purposes only.",
+    ],
+    min_variance: [
+      "Learn how a minimum‑variance mix keeps swings small, even if returns are modest.",
+      "Minimum Variance focuses on reducing total portfolio volatility. The summary table displays the drop in risk, the cumulative returns chart reflects a steadier ride, the allocation pie reallocates toward diversifiers, and the correlation tracker helps you see which assets offset one another. For learning purposes only.",
+    ],
+    risk_parity: [
+      "Find out how risk parity spreads risk so no single asset dominates.",
+      "Risk Parity aims for similar risk contributions from each asset. After optimization, the summary table reports overall risk and return, the cumulative returns chart traces the balanced portfolio, the allocation pie shows weight adjustments, and the correlation tracker highlights how assets share risk. For learning purposes only.",
+    ],
   };
 
   const DEFAULT_DESCRIPTION =
@@ -52,7 +60,8 @@ export default function App() {
 
   function getStrategyDescription(strategy) {
     try {
-      return STRATEGY_DESCRIPTIONS[strategy] || DEFAULT_DESCRIPTION;
+      const desc = STRATEGY_DESCRIPTIONS[strategy] || DEFAULT_DESCRIPTION;
+      return Array.isArray(desc) ? desc.join(" ") : desc;
     } catch (e) {
       return DEFAULT_DESCRIPTION;
     }
