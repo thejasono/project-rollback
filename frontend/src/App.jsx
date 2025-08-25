@@ -6,7 +6,7 @@ import AllocationPie from "./components/AllocationPie.jsx";
 import CumulativeReturns from "./components/CumulativeReturns.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
-import ChatbotPanel from "./components/ChatbotPanel.jsx";
+import LearningAssistantPanel from "./components/LearningAssistantPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
 import { runOptimization } from "./services/api.js";
@@ -146,7 +146,7 @@ export default function App() {
           />
         </div>
       )}
-      <ChatbotPanel />
+      <LearningAssistantPanel />
     </div>
   );
 }
