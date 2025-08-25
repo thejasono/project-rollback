@@ -37,14 +37,22 @@ export default function App() {
   const [correlation, setCorrelation] = useState(null);
 
   const STRATEGY_DESCRIPTIONS = {
-    mean_variance:
-      "Explore how the mean-variance approach balances potential gains with market ups and downs.",
-    max_sharpe:
+    mean_variance: [
+      "Explore how the mean‑variance approach balances potential gains with market ups and downs.",
+      "Mean‑Variance Optimization adjusts weights to balance expected return against overall volatility. After running it, the summary table compares before/after risk and return, the cumulative returns chart tracks performance, the allocation pie highlights weight shifts, and the correlation tracker reveals relationships among assets. For learning purposes only.",
+    ],
+    max_sharpe: [
       "See how the max Sharpe idea looks for the best reward for the risk taken.",
-    min_variance:
-      "Learn how a minimum variance mix keeps swings small, even if returns are modest.",
-    risk_parity:
+      "Max Sharpe searches for the portfolio with the highest excess return per unit of risk. The summary table updates the Sharpe ratio along with risk and return, the cumulative returns chart shows the new path, the allocation pie tilts toward higher risk‑adjusted assets, and the correlation tracker illustrates how assets interact. For learning purposes only.",
+    ],
+    min_variance: [
+      "Learn how a minimum‑variance mix keeps swings small, even if returns are modest.",
+      "Minimum Variance focuses on reducing total portfolio volatility. The summary table displays the drop in risk, the cumulative returns chart reflects a steadier ride, the allocation pie reallocates toward diversifiers, and the correlation tracker helps you see which assets offset one another. For learning purposes only.",
+    ],
+    risk_parity: [
       "Find out how risk parity spreads risk so no single asset dominates.",
+      "Risk Parity aims for similar risk contributions from each asset. After optimization, the summary table reports overall risk and return, the cumulative returns chart traces the balanced portfolio, the allocation pie shows weight adjustments, and the correlation tracker highlights how assets share risk. For learning purposes only.",
+    ],
   };
 
   const DEFAULT_DESCRIPTION =
@@ -52,7 +60,8 @@ export default function App() {
 
   function getStrategyDescription(strategy) {
     try {
-      return STRATEGY_DESCRIPTIONS[strategy] || DEFAULT_DESCRIPTION;
+      const desc = STRATEGY_DESCRIPTIONS[strategy] || DEFAULT_DESCRIPTION;
+      return Array.isArray(desc) ? desc.join(" ") : desc;
     } catch (e) {
       return DEFAULT_DESCRIPTION;
     }
