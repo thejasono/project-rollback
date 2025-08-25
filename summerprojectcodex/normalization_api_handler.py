@@ -8,8 +8,9 @@ from normalizer import normalize_csv_file, normalize_zip_file
 from utils import get_output_path, is_zipfile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
-NORMALIZED_FOLDER = os.path.join(BASE_DIR, "normalized")
+PROJECT_ROOT = os.path.dirname(BASE_DIR)
+UPLOAD_FOLDER = os.path.join(PROJECT_ROOT, "uploads")
+NORMALIZED_FOLDER = os.path.join(PROJECT_ROOT, "normalized")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(NORMALIZED_FOLDER, exist_ok=True)
 

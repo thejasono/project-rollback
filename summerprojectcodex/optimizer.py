@@ -103,6 +103,8 @@ def optimize_from_file(
     settings: OptimizationSettings | None = None,
 ):
     try:
+        if settings is None:
+            settings = OptimizationSettings()
         # Load user portfolio (normalized CSV)
         df = pd.read_csv(normalized_csv_path)
         if not {'ticker', 'quantity', 'price'}.issubset(df.columns):
