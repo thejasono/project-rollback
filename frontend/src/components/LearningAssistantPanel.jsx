@@ -27,7 +27,7 @@ export default function LearningAssistantPanel() {
       const res = await chatSend(input, sessionIdRef.current);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: res.data.reply }
+        { role: "assistant", content: res.data.reply },
       ]);
     } catch (err) {
       setError("Network error: " + (err.message || "Unable to reach server"));
@@ -77,6 +77,10 @@ export default function LearningAssistantPanel() {
           Send
         </button>
       </form>
+
+      <p className="mt-2 small text-muted">
+        Responses are for learning purposes only and are not financial advice.
+      </p>
     </div>
   );
 }
