@@ -16,8 +16,13 @@ STATIC_TUTORIAL_SCORE = 0.6
 
 
 def load_scores(path: Path) -> List[float]:
-    with path.open() as fh:
-        data: Dict[str, Any] = json.load(fh)
+    if not path.exists():
+        return []
+    try:
+        with path.open(encoding="utf-8") as fh:
+            data: Dict[str, Any] = json.load(fh)
+    except (OSError, json.JSONDecodeError, TypeError):
+        return []
     return [entry.get("score", 0.0) for entry in data.get("quiz_results", [])]
 
 

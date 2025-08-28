@@ -25,3 +25,8 @@ export async function chatSend(message, sessionId) {
 export async function submitQuiz(payload) {
   return engineApi.post("/evaluation/quiz", payload);
 }
+
+export async function fetchQuizQuestions() {
+  const res = await engineApi.get("/evaluation/quiz");
+  return res.data?.questions || [];
+}

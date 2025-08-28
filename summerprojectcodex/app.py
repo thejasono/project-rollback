@@ -31,6 +31,21 @@ DEFAULT_PRICE_CSV = os.path.join(DATA_DIR, "weekly_prices.csv")
 app = Flask(__name__)
 CORS(app)
 
+QUIZ_QUESTIONS = [
+    {
+        "id": "volatility_metric",
+        "question": "Which metric measures portfolio volatility?",
+        "options": ["Sharpe ratio", "Standard deviation", "Alpha"],
+        "correct": 1,
+    },
+    {
+        "id": "sharpe_meaning",
+        "question": "What does a higher Sharpe ratio indicate?",
+        "options": ["Better risk-adjusted return", "More diversification", "Lower returns"],
+        "correct": 0,
+    },
+]
+
 @app.route('/')
 def home():
     return "Portfolio Optimizer API is running."
@@ -130,14 +145,54 @@ def optimize_portfolio():
     return jsonify(results), 200
 
 
-@app.route('/evaluation/quiz', methods=['POST'])
-def save_quiz_result():
+@app.route('/evaluation/quiz', methods=['GET', 'POST'])
+def quiz_handler():
+    if request.method == 'GET':
+        public_questions = [
+            {k: v for k, v in q.items() if k != 'correct'} for q in QUIZ_QUESTIONS
+        ]
+        return jsonify({'questions': public_questions}), 200
+
     data = request.get_json() or {}
     user_id = data.get('user_id')
-    answers = data.get('answers', [])
-    score = data.get('score', 0)
-    record_quiz_result(user_id, score, {'answers': answers})
-    return jsonify({'status': 'success'}), 200
+    answers = data.get('answers')
+    errors = []
+
+    if not isinstance(user_id, str) or not user_id.strip():
+        errors.append('user_id is required')
+
+    if not isinstance(answers, list):
+        errors.append('answers must be a list')
+        answers = []
+
+    validated = []
+    if isinstance(answers, list):
+        for idx, ans in enumerate(answers):
+            if not isinstance(ans, dict):
+                errors.append(f'answer {idx} must be an object')
+                continue
+            if 'question_id' not in ans or 'selected_option' not in ans:
+                errors.append(f'answer {idx} missing question_id or selected_option')
+                continue
+            validated.append(ans)
+
+    if errors:
+        return jsonify({'status': 'error', 'errors': errors}), 400
+
+    correct_lookup = {
+        q['id']: q['options'][q['correct']] for q in QUIZ_QUESTIONS
+    }
+    score = sum(
+        1 for ans in validated
+        if ans['selected_option'] == correct_lookup.get(ans['question_id'])
+    )
+
+    try:
+        record_quiz_result(user_id, score, {'answers': validated})
+    except Exception:
+        return jsonify({'status': 'error', 'message': 'failed to record result'}), 500
+
+    return jsonify({'status': 'success', 'score': score}), 200
     
 
 @app.route('/upload', methods=['GET'])
