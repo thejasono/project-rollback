@@ -126,3 +126,35 @@ The risk contribution bars balance out and the KPIGrid notes any overall risk/re
 Equal risk contributions can help avoid concentration, yet maintaining this balance may involve trading costs and tax considerations. With only two holdings diversification is still limited, and shifting correlations could change outcomes. Past results are not predictive; this example is for learning purposes only.
 
 These scenarios are provided solely to help understand the system's outputs.
+
+## Advanced Strategies
+
+Sortino and Black–Litterman are exposed behind an **Advanced** toggle for learners who want to experiment with additional assumptions. Defaults are supplied so they run immediately, and inputs accept JSON for flexibility.
+
+### Sortino
+
+Required fields and defaults:
+
+```json
+{
+  "downside_threshold": 0.0,
+  "weight_bounds": [0.0, 1.0],
+  "allow_shorting": false
+}
+```
+
+### Black–Litterman
+
+Required fields and defaults:
+
+```json
+{
+  "market_weights": { "SPY": 0.6, "EFA": 0.3, "IEF": 0.1 },
+  "views": [
+    { "tickers": ["SPY", "EFA"], "weights": [1, -1], "view": 0.01 }
+  ],
+  "confidences": [0.5]
+}
+```
+
+Inline help text and the chatbot provide further guidance on how to interpret these parameters.
