@@ -5,7 +5,7 @@ A multi-service application for exploring portfolio-optimization concepts with a
 
 ## Problem Statement
 
-Portfolio optimization involves selecting asset weights that balance risk and return under various constraints. New investors often lack tools to experiment with strategies and see how decisions affect performance. This project provides an educational environment where users can upload sample data, run optimization algorithms, and interpret the results. The dashboard surfaces portfolio metrics, the configuration forms gather inputs, and the chatbot answers questions so learners can understand the system objectives and trade-offs.
+Portfolio optimization involves selecting asset allocations that balance expected return against risk under realistic constraints. Commercial robo‑advisors and broker dashboards often pursue optimal weights behind closed doors, offering little transparency or opportunity for experimentation. This project fills that gap by pairing state‑of‑the‑art open‑source optimizers with an interactive sandbox. Users can upload sample data, adjust assumptions, and observe how mean‑variance, maximum Sharpe, and risk‑parity models respond. The dashboard surfaces portfolio metrics, the configuration forms gather hypotheses, and a retrieval‑augmented chatbot explains each step so learners can critically evaluate methodology and trade‑offs. Results are illustrative and intended solely for education.
 
 ## Architecture
 
