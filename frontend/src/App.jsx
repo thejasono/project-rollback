@@ -4,11 +4,14 @@ import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
 import AllocationPie from "./components/AllocationPie.jsx";
 import CumulativeReturns from "./components/CumulativeReturns.jsx";
+import RollingMetricsChart from "./components/RollingMetricsChart.jsx";
 import RiskContributionBar from "./components/RiskContributionBar.jsx";
 import CorrelationHeatmap from "./components/CorrelationHeatmap.jsx";
+import DrawdownChart from "./components/DrawdownChart.jsx";
 import LearningAssistantPanel from "./components/LearningAssistantPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
+import { toDrawdown } from "./utils/metrics.js";
 import { runOptimization } from "./services/api.js";
 
 function normalizePercent(value) {
@@ -27,8 +30,7 @@ function normalizeObject(obj) {
 export default function App() {
   const [selectedStrategy, setSelectedStrategy] = useState("mean_variance");
   const [normalizedPath, setNormalizedPath] = useState(null);
-  const [beforeMetrics, setBeforeMetrics] = useState(null);
-  const [afterMetrics, setAfterMetrics] = useState(null);
+  const [metrics, setMetrics] = useState(null);
   const [beforeWeights, setBeforeWeights] = useState(null);
   const [afterWeights, setAfterWeights] = useState(null);
   const [riskContribBefore, setRiskContribBefore] = useState(null);
@@ -36,6 +38,7 @@ export default function App() {
   const [cumulative, setCumulative] = useState(null);
   const [correlation, setCorrelation] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [rollingWindow, setRollingWindow] = useState(63);
 
   useEffect(() => {
     if (
@@ -92,24 +95,34 @@ export default function App() {
       });
       const data = res.data || {};
       console.log("optimize response", data);
-      setBeforeMetrics({
-        return: normalizePercent(data.current_return),
-        risk: normalizePercent(data.current_risk),
-      });
-      setAfterMetrics({
-        return: normalizePercent(data.return),
-        risk: normalizePercent(data.risk),
-        sharpe: data.sharpe,
-        max_drawdown: normalizePercent(data.max_drawdown),
-        assets_held: data.optimized_weights
-          ? Object.keys(data.optimized_weights).length
+      const beforeWeights = normalizeObject(data.current_weights);
+      const afterWeights = normalizeObject(data.optimized_weights);
+      const cumulative = data.cumulative || null;
+      const beforeDD = cumulative?.before ? toDrawdown(cumulative.before) : [];
+      const afterDD = cumulative?.after ? toDrawdown(cumulative.after) : [];
+      const beforeMetrics = {
+        returnAnn: normalizePercent(data.current_return),
+        volAnn: normalizePercent(data.current_risk),
+        assetCount: beforeWeights ? Object.keys(beforeWeights).length : undefined,
+        maxDrawdown: beforeDD.length
+          ? Math.min(...beforeDD.map((p) => p.value))
           : undefined,
-      });
-      setBeforeWeights(normalizeObject(data.current_weights));
-      setAfterWeights(normalizeObject(data.optimized_weights));
+      };
+      const afterMetrics = {
+        returnAnn: normalizePercent(data.return),
+        volAnn: normalizePercent(data.risk),
+        sharpe: data.sharpe,
+        assetCount: afterWeights ? Object.keys(afterWeights).length : undefined,
+        maxDrawdown: afterDD.length
+          ? Math.min(...afterDD.map((p) => p.value))
+          : normalizePercent(data.max_drawdown),
+      };
+      setMetrics({ before: beforeMetrics, after: afterMetrics });
+      setBeforeWeights(beforeWeights);
+      setAfterWeights(afterWeights);
       setRiskContribBefore(normalizeObject(data.risk_contrib_before));
       setRiskContribAfter(normalizeObject(data.risk_contrib_after));
-      setCumulative(data.cumulative || null);
+      setCumulative(cumulative);
       setCorrelation(data.correlation || null);
     } catch (err) {
       console.error("Optimization failed", err);
@@ -139,39 +152,46 @@ export default function App() {
           <p className="mb-0">{getStrategyDescription(selectedStrategy)}</p>
         </div>
       </div>
-      {(beforeMetrics || afterMetrics) && (
-        <KPIGrid before={beforeMetrics || {}} after={afterMetrics || {}} />
-      )}
-      <OptimizationSummary before={beforeMetrics || {}} after={afterMetrics || {}} />
+      {metrics && <KPIGrid data={metrics} />}
+      <OptimizationSummary before={metrics?.before || {}} after={metrics?.after || {}} />
       {(beforeWeights || afterWeights) && (
         <div className="my-4 d-flex justify-content-center">
           <AllocationPie before={beforeWeights || {}} after={afterWeights || {}} />
         </div>
       )}
-      <div className="row my-4">
-        <div className="col-md-6 mb-4 mb-md-0">
-          {cumulative && (
-            <CumulativeReturns
-              before={cumulative.before || []}
-              after={cumulative.after || []}
-            />
-          )}
+      {cumulative && (
+        <div className="my-4">
+          <CumulativeReturns before={cumulative.before || []} after={cumulative.after || []} />
         </div>
-        <div className="col-md-6">
-          {(riskContribBefore || riskContribAfter) && (
-            <RiskContributionBar
-              before={riskContribBefore || {}}
-              after={riskContribAfter || {}}
-            />
-          )}
+      )}
+      {cumulative && (
+        <div className="my-4">
+          <RollingMetricsChart
+            beforeAfter={cumulative}
+            window={rollingWindow}
+            onWindowChange={setRollingWindow}
+          />
         </div>
-      </div>
+      )}
+      {(riskContribBefore || riskContribAfter) && (
+        <div className="my-4">
+          <RiskContributionBar
+            before={riskContribBefore || {}}
+            after={riskContribAfter || {}}
+          />
+        </div>
+      )}
       {correlation && (
         <div className="my-4">
           <CorrelationHeatmap
             tickers={correlation.tickers}
             matrix={correlation.matrix}
           />
+        </div>
+      )}
+      {cumulative && (
+        <div className="my-4">
+          <DrawdownChart beforeAfter={cumulative} />
         </div>
       )}
       <LearningAssistantPanel />

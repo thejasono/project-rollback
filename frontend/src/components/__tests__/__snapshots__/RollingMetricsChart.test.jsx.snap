@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`RollingMetricsChart > matches snapshot 1`] = `
+<div
+  class="card h-100"
+>
+  <div
+    class="card-header"
+  >
+    <select
+      class="form-select form-select-sm w-auto"
+    >
+      <option
+        value="21"
+      >
+        21
+        d
+      </option>
+      <option
+        value="63"
+      >
+        63
+        d
+      </option>
+      <option
+        value="126"
+      >
+        126
+        d
+      </option>
+    </select>
+  </div>
+  <div
+    class="card-body"
+  >
+    <h5
+      class="card-title d-flex align-items-center"
+    >
+      <span>
+        Rolling Return & Volatility (Annualised)
+      </span>
+    </h5>
+    <pre
+      data-testid="chart-data"
+    >
+      {"labels":["3","4"],"datasets":[{"label":"Return (Before)","data":[2.5075247524752498,2.482818870122303],"borderColor":"#0d6efd","tension":0.1,"spanGaps":true,"yAxisID":"y1"},{"label":"Return (After)","data":[3.7552941176470567,2.4585950885208403],"borderColor":"#0d6efd","borderDash":[5,5],"tension":0.1,"spanGaps":true,"yAxisID":"y1"},{"label":"Volatility (Before)","data":[0.0007858667260592673,0.0007704575745657217],"borderColor":"#6c757d","tension":0.1,"spanGaps":true,"yAxisID":"y2"},{"label":"Volatility (After)","data":[0.08092886363256438,0.0007554972333181811],"borderColor":"#6c757d","borderDash":[5,5],"tension":0.1,"spanGaps":true,"yAxisID":"y2"}]}
+    </pre>
+  </div>
+</div>
+`;
