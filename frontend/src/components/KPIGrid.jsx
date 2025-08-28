@@ -1,17 +1,49 @@
-export default function KPIGrid({ before = {}, after = {} }) {
+import { useEffect, useRef } from "react";
+import { Tooltip } from "bootstrap";
+
+// Displays a grid of before/after metrics with aligned rows and deltas.
+export default function KPIGrid({ data = { before: {}, after: {} } }) {
+  const containerRef = useRef(null);
   const rows = [
-    { label: "Return", key: "return", percent: true },
-    { label: "Risk", key: "risk", percent: true },
-    { label: "Sharpe", key: "sharpe" },
-    { label: "Max Drawdown", key: "max_drawdown", percent: true },
-    { label: "Assets Held", key: "assets_held", digits: 0 }
+    {
+      label: "Return",
+      key: "returnAnn",
+      percent: true,
+      info: "Expected annualised mean return based on your lookback.",
+    },
+    {
+      label: "Risk",
+      key: "volAnn",
+      percent: true,
+      info: "Annualised standard deviation of returns.",
+    },
+    {
+      label: "Sharpe",
+      key: "sharpe",
+      digits: 2,
+      info: "Excess return per unit of risk (risk‑free assumed 0 unless set).",
+    },
+    {
+      label: "Max drawdown",
+      key: "maxDrawdown",
+      percent: true,
+      info: "Worst peak‑to‑trough decline over the period.",
+    },
+    { label: "Asset count", key: "assetCount", digits: 0 },
   ];
 
+  useEffect(() => {
+    if (containerRef.current) {
+      const nodes = containerRef.current.querySelectorAll('[data-bs-toggle="tooltip"]');
+      const tooltips = Array.from(nodes).map((el) => new Tooltip(el));
+      return () => tooltips.forEach((t) => t.dispose());
+    }
+  }, []);
+
   function format(value, { percent = false, digits = 2 } = {}) {
-    if (value === null || value === undefined) return "—";
+    if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
     const num = Number(value);
-    if (Number.isNaN(num)) return "—";
-    if (percent) return `${(num * 100).toFixed(2)}%`;
+    if (percent) return `${(num * 100).toFixed(1)}%`;
     return digits === 0 ? `${Math.round(num)}` : num.toFixed(digits);
   }
 
@@ -22,8 +54,10 @@ export default function KPIGrid({ before = {}, after = {} }) {
     return `${sign}${format(diff, row)}`;
   }
 
+  const { before = {}, after = {} } = data;
+
   return (
-    <div className="table-responsive">
+    <div className="table-responsive" ref={containerRef}>
       <table className="table table-striped">
         <thead>
           <tr>
@@ -41,7 +75,14 @@ export default function KPIGrid({ before = {}, after = {} }) {
                 : null;
             return (
               <tr key={row.key}>
-                <td>{row.label}</td>
+                <td>
+                  <span
+                    data-bs-toggle={row.info ? "tooltip" : undefined}
+                    title={row.info}
+                  >
+                    {row.label}
+                  </span>
+                </td>
                 <td>{format(before[row.key], row)}</td>
                 <td>{format(after[row.key], row)}</td>
                 <td className={diff > 0 ? "text-success" : diff < 0 ? "text-danger" : ""}>

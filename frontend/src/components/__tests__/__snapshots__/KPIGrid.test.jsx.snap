@@ -1,0 +1,132 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`KPIGrid > matches snapshot 1`] = `
+<div
+  class="table-responsive"
+>
+  <table
+    class="table table-striped"
+  >
+    <thead>
+      <tr>
+        <th>
+          Metric
+        </th>
+        <th>
+          Before
+        </th>
+        <th>
+          After
+        </th>
+        <th>
+          Δ
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span
+            data-bs-toggle="tooltip"
+            title="Expected annualised mean return based on your lookback."
+          >
+            Return
+          </span>
+        </td>
+        <td>
+          7.4%
+        </td>
+        <td>
+          8.1%
+        </td>
+        <td
+          class="text-success"
+        >
+          +0.7%
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span
+            data-bs-toggle="tooltip"
+            title="Annualised standard deviation of returns."
+          >
+            Risk
+          </span>
+        </td>
+        <td>
+          10.0%
+        </td>
+        <td>
+          9.0%
+        </td>
+        <td
+          class="text-danger"
+        >
+          -1.0%
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span
+            data-bs-toggle="tooltip"
+            title="Excess return per unit of risk (risk‑free assumed 0 unless set)."
+          >
+            Sharpe
+          </span>
+        </td>
+        <td>
+          0.70
+        </td>
+        <td>
+          0.85
+        </td>
+        <td
+          class="text-success"
+        >
+          +0.15
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span
+            data-bs-toggle="tooltip"
+            title="Worst peak‑to‑trough decline over the period."
+          >
+            Max drawdown
+          </span>
+        </td>
+        <td>
+          -12.0%
+        </td>
+        <td>
+          -10.0%
+        </td>
+        <td
+          class="text-success"
+        >
+          +2.0%
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span>
+            Asset count
+          </span>
+        </td>
+        <td>
+          10
+        </td>
+        <td>
+          12
+        </td>
+        <td
+          class="text-success"
+        >
+          +2
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+`;
