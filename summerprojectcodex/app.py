@@ -4,6 +4,7 @@ from normalization_api_handler import handle_normalization
 from optimizer import optimize_from_file, OptimizationSettings
 import os
 import pandas as pd
+import sys
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +13,9 @@ NORMALIZED_DIR = os.path.join(PROJECT_ROOT, "normalized")
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 os.makedirs(NORMALIZED_DIR, exist_ok=True)
 os.makedirs(DATA_DIR, exist_ok=True)
+
+sys.path.append(PROJECT_ROOT)
+from evaluation.recorder import record_quiz_result
 
 
 def is_safe_path(path: str, base: str) -> bool:
@@ -124,6 +128,16 @@ def optimize_portfolio():
     if results.get("status") == "success" and "optimized_weights" in results:
         results["weights"] = results["optimized_weights"]
     return jsonify(results), 200
+
+
+@app.route('/evaluation/quiz', methods=['POST'])
+def save_quiz_result():
+    data = request.get_json() or {}
+    user_id = data.get('user_id')
+    answers = data.get('answers', [])
+    score = data.get('score', 0)
+    record_quiz_result(user_id, score, {'answers': answers})
+    return jsonify({'status': 'success'}), 200
     
 
 @app.route('/upload', methods=['GET'])
