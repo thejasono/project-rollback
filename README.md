@@ -1,6 +1,11 @@
 # Portfolio Optimizer
+*Interactive dashboard, forms, and chatbot for learning portfolio optimization.*
 
 A multi-service application for exploring portfolio-optimization concepts with an educational helper that answers questions for learning purposes. The project is composed of three main components that can be run together using Docker or individually during development. This project is not a training bot or a financial-advice tool.
+
+## Problem Statement
+
+Portfolio optimization involves selecting asset weights that balance risk and return under various constraints. New investors often lack tools to experiment with strategies and see how decisions affect performance. This project provides an educational environment where users can upload sample data, run optimization algorithms, and interpret the results. The dashboard surfaces portfolio metrics, the configuration forms gather inputs, and the chatbot answers questions so learners can understand the system objectives and trade-offs.
 
 ## Architecture
 
