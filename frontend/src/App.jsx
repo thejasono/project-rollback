@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CSVUpload from "./components/CsvUpload.jsx";
 import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
@@ -35,6 +35,16 @@ export default function App() {
   const [riskContribAfter, setRiskContribAfter] = useState(null);
   const [cumulative, setCumulative] = useState(null);
   const [correlation, setCorrelation] = useState(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  useEffect(() => {
+    if (
+      !showAdvanced &&
+      (selectedStrategy === "sortino" || selectedStrategy === "black_litterman")
+    ) {
+      setSelectedStrategy("mean_variance");
+    }
+  }, [showAdvanced, selectedStrategy]);
 
   const STRATEGY_DESCRIPTIONS = {
     mean_variance: [
@@ -110,11 +120,20 @@ export default function App() {
     <div className="container my-4">
       <CSVUpload onUploaded={setNormalizedPath} />
       <div className="mb-3" style={{ maxWidth: "300px" }}>
-        <StrategySelector value={selectedStrategy} onChange={setSelectedStrategy} />
+        <StrategySelector
+          value={selectedStrategy}
+          onChange={setSelectedStrategy}
+          showAdvanced={showAdvanced}
+        />
       </div>
       <div className="row mb-3">
         <div className="col-md-6">
-          <StrategyForm strategy={selectedStrategy} onRun={handleRun} />
+          <StrategyForm
+            strategy={selectedStrategy}
+            onRun={handleRun}
+            showAdvanced={showAdvanced}
+            onToggleAdvanced={setShowAdvanced}
+          />
         </div>
         <div className="col-md-6 d-flex align-items-center">
           <p className="mb-0">{getStrategyDescription(selectedStrategy)}</p>

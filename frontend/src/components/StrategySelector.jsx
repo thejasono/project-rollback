@@ -1,12 +1,16 @@
 import React from "react";
 
-export default function StrategySelector({ value, onChange }) {
-  const methods = [
+export default function StrategySelector({ value, onChange, showAdvanced = false }) {
+  const basicMethods = [
     "mean_variance",
     "max_sharpe",
     "min_variance",
     "risk_parity"
   ];
+  const advancedMethods = ["sortino", "black_litterman"];
+  const methods = showAdvanced
+    ? [...basicMethods, ...advancedMethods]
+    : basicMethods;
 
   return (
     <select
