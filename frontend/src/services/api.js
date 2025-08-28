@@ -21,3 +21,7 @@ export async function chatSend(message, sessionId) {
   const base = import.meta.env.VITE_CHATBOT_URL || "";
   return axios.post(`${base}/chat`, { message, session_id: sessionId });
 }
+
+export async function submitQuiz(payload) {
+  return engineApi.post("/evaluation/quiz", payload);
+}

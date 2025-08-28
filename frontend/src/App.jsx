@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import CSVUpload from "./components/CsvUpload.jsx";
 import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
@@ -39,6 +40,7 @@ export default function App() {
   const [correlation, setCorrelation] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [rollingWindow, setRollingWindow] = useState(63);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (
@@ -195,6 +197,9 @@ export default function App() {
         </div>
       )}
       <LearningAssistantPanel />
+      <div className="my-4 text-center">
+        <button className="btn btn-secondary" onClick={() => navigate("/quiz")}>Take Quiz</button>
+      </div>
     </div>
   );
 }
