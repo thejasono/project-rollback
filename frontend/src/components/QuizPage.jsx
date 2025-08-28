@@ -1,24 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { submitQuiz } from "../services/api.js";
-
-const QUESTIONS = [
-  {
-    question: "Which metric measures portfolio volatility?",
-    options: ["Sharpe ratio", "Standard deviation", "Alpha"],
-    correct: 1,
-  },
-  {
-    question: "What does a higher Sharpe ratio indicate?",
-    options: ["Better risk-adjusted return", "More diversification", "Lower returns"],
-    correct: 0,
-  },
-];
+import { submitQuiz, fetchQuizQuestions } from "../services/api.js";
+import { useUser } from "../utils/user.js";
 
 export default function QuizPage() {
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState(Array(QUESTIONS.length).fill(null));
+  const { userId } = useUser();
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetchQuizQuestions()
+      .then((qs) => {
+        setQuestions(qs);
+        setAnswers(Array(qs.length).fill(null));
+      })
+      .catch(() => setError("Failed to load questions"));
+  }, []);
 
   const handleChange = (qIdx, optionIdx) => {
     const next = [...answers];
@@ -28,28 +28,36 @@ export default function QuizPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const score = answers.reduce(
-      (acc, ans, idx) => acc + (ans === QUESTIONS[idx].correct ? 1 : 0),
-      0
-    );
+    setError("");
+    if (answers.some((a) => a === null)) {
+      setError("Please answer all questions");
+      return;
+    }
+    const payloadAnswers = questions.map((q, idx) => ({
+      question_id: q.id,
+      selected_option: q.options[answers[idx]],
+    }));
     try {
-      await submitQuiz({ user_id: "demo-user", answers, score });
+      const res = await submitQuiz({ user_id: userId, answers: payloadAnswers });
       setSaved(true);
-      setTimeout(() => navigate("/"), 1500);
+      if (res.data?.score !== undefined) {
+        setTimeout(() => navigate("/"), 1500);
+      }
     } catch (err) {
-      console.error("quiz submit failed", err);
+      setError("Quiz submission failed");
     }
   };
 
   return (
     <div className="container my-4">
       <h2>Quiz</h2>
+      {error && <p className="text-danger">{error}</p>}
       {saved ? (
         <p className="text-success">Results saved</p>
       ) : (
         <form onSubmit={handleSubmit}>
-          {QUESTIONS.map((q, qIdx) => (
-            <div key={qIdx} className="mb-3">
+          {questions.map((q, qIdx) => (
+            <div key={q.id} className="mb-3">
               <p>{q.question}</p>
               {q.options.map((opt, oIdx) => (
                 <div className="form-check" key={oIdx}>
@@ -57,7 +65,7 @@ export default function QuizPage() {
                     className="form-check-input"
                     type="radio"
                     name={`q-${qIdx}`}
-                    value={oIdx}
+                    value={opt}
                     checked={answers[qIdx] === oIdx}
                     onChange={() => handleChange(qIdx, oIdx)}
                   />
