@@ -2,23 +2,26 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { submitQuiz, fetchQuizQuestions } from "../services/api.js";
 import { useUser } from "../utils/user.js";
+import { useExplorationProgress } from "./ExplorationProgress.jsx";
 
 export default function QuizPage() {
   const navigate = useNavigate();
   const { userId } = useUser();
+  const { meetsThresholds } = useExplorationProgress();
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!meetsThresholds) return;
     fetchQuizQuestions()
       .then((qs) => {
         setQuestions(qs);
         setAnswers(Array(qs.length).fill(null));
       })
       .catch(() => setError("Failed to load questions"));
-  }, []);
+  }, [meetsThresholds]);
 
   const handleChange = (qIdx, optionIdx) => {
     const next = [...answers];
@@ -47,6 +50,15 @@ export default function QuizPage() {
       setError("Quiz submission failed");
     }
   };
+
+  if (!meetsThresholds) {
+    return (
+      <div className="container my-4">
+        <h2>Quiz</h2>
+        <p>Please explore more before taking the quiz.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container my-4">
