@@ -13,6 +13,7 @@ import LearningAssistantPanel from "./components/LearningAssistantPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
 import IntroBanner from "./components/IntroBanner.jsx";
+import LearningObjectives from "./components/LearningObjectives.jsx";
 import { toDrawdown } from "./utils/metrics.js";
 import { runOptimization } from "./services/api.js";
 
@@ -135,6 +136,7 @@ export default function App() {
   return (
     <div className="container my-4">
       <IntroBanner />
+      <LearningObjectives />
       <CSVUpload onUploaded={setNormalizedPath} />
       <div className="mb-3" style={{ maxWidth: "300px" }}>
         <StrategySelector

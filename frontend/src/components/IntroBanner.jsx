@@ -1,7 +1,32 @@
 export default function IntroBanner() {
   return (
     <div className="alert alert-info mb-4">
-      This portfolio tool is an educational sandbox. Upload sample data, adjust parameters, and see how risk and return respond. The dashboard, forms, and chatbot support experimentation and do not provide financial advice or automated trading.
+      <h5>Problem Statement</h5>
+      <p>
+        This portfolio tool is an educational sandbox. Upload sample data,
+        adjust parameters, and see how risk and return respond. The dashboard,
+        forms, and chatbot support experimentation and do not provide financial
+        advice or automated trading.
+      </p>
+      <p className="mb-3">
+        How do different portfolio optimization strategies adjust risk and
+        return?
+      </p>
+      <h5>Learning Objectives</h5>
+      <ul className="mb-0">
+        <li>
+          Develop a clear understanding of classical optimization strategies by
+          experimenting with mock data.
+        </li>
+        <li>
+          By the end of the session, explain how each strategy affects your
+          portfolio's risk and return.
+        </li>
+        <li>
+          Afterward, complete a short survey to answer questions and give
+          feedback so learning can be measured.
+        </li>
+      </ul>
     </div>
   );
 }
