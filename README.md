@@ -28,6 +28,7 @@ equal-weight portfolio.
 3. Describe in one sentence how each strategy changes your portfolio's risk and return.
 4. Complete a three-question survey (results stored in the [evaluation](evaluation/README.md) module) rating your understanding on a 1–5 scale.
 
+
 ## Architecture
 
 - **frontend/** – React + Vite interface for uploading data, configuring strategies and viewing optimization results.
