@@ -21,8 +21,8 @@ services:
   # -----------------
   engine:
     build: 
-      context: ./summerprojectcodex # Folder for your Flask backend (portfolio optimizer)
-      dockerfile: Dockerfile.engine
+      context: . # Folder for your Flask backend (portfolio optimizer)
+      dockerfile: summerprojectcodex/Dockerfile.engine
     ports:
       - "5000:5000"                 # Host 5000 → Container 5000 (Flask)
 
@@ -37,3 +37,5 @@ services:
       - "8000:8000"                 # Host 8000 → Container 8000 (Flask)
     environment:
       OLLAMA_URL: "http://host.docker.internal:11434/api/generate"
+      extra_hosts:
+         "host.docker.internal:host-gateway"
