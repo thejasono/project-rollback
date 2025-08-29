@@ -137,6 +137,13 @@ def optimize_from_file(
         S = risk_models.sample_cov(price_data)
         returns = price_data.pct_change().dropna()
 
+        if settings.method == "black_litterman" and settings.views is None:
+            settings.views = mu
+            if settings.market_weights is None:
+                settings.market_weights = pd.Series(
+                    1 / len(mu), index=mu.index
+                )
+
         # Step 4: Optimize weights using selected strategy
         opt_result = optimize_portfolio(mu, S, settings)
 
