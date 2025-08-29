@@ -12,7 +12,8 @@ import csv
 
 from filelock import FileLock
 
-from .schemas import QuizAnswer, QuizResult
+from .schemas import QuizAnswer, QuizResult, SUSResult, LikertRating
+from .sus import calculate_sus_score
 
 DEFAULT_PATH = Path(
     os.getenv(
@@ -31,7 +32,12 @@ LOCK_SUFFIX = ".lock"
 
 
 def _empty_store() -> Dict[str, List[Dict[str, Any]]]:
-    return {"interactions": [], "quiz_results": []}
+    return {
+        "interactions": [],
+        "quiz_results": [],
+        "sus_scores": [],
+        "likert_ratings": [],
+    }
 
 
 def _load(path: Path) -> Dict[str, List[Dict[str, Any]]]:
@@ -140,6 +146,7 @@ def record_quiz_result(
     score: float,
     details: Dict[str, Any] | None = None,
     path: Path = DEFAULT_PATH,
+    phase: str = "post",
 ) -> None:
     """Record the results of a user's quiz.
 
@@ -160,6 +167,8 @@ def record_quiz_result(
             }
     path:
         File path where data are stored.
+    phase:
+        "pre" for baseline quizzes or "post" for after-session results.
     """
     details = details or {}
     answers = [QuizAnswer(**a) for a in details.get("answers", [])]
@@ -174,6 +183,7 @@ def record_quiz_result(
         answers=answers,
         metadata=metadata,
         timestamp=datetime.utcnow(),
+        phase=phase,
     )
 
     _append_answers_csv(
@@ -189,4 +199,69 @@ def record_quiz_result(
         if isinstance(payload.get("timestamp"), datetime):
             payload["timestamp"] = payload["timestamp"].isoformat()
         data["quiz_results"].append(payload)
+        _save(path, data)
+
+
+def record_baseline_quiz_result(
+    user_id: str,
+    user_name: str,
+    score: float,
+    details: Dict[str, Any] | None = None,
+    path: Path = DEFAULT_PATH,
+) -> None:
+    """Record the results of a pre-session baseline quiz."""
+    record_quiz_result(
+        user_id,
+        user_name,
+        score,
+        details,
+        path=path,
+        phase="pre",
+    )
+
+
+def record_sus_score(
+    user_id: str,
+    user_name: str,
+    responses: List[int],
+    path: Path = DEFAULT_PATH,
+) -> float:
+    """Record SUS responses and computed score."""
+    score = calculate_sus_score(responses)
+    result = SUSResult(
+        user_id=user_id,
+        user_name=user_name,
+        responses=responses,
+        score=score,
+    )
+    lock = FileLock(str(path) + LOCK_SUFFIX)
+    with lock:
+        data = _load(path)
+        payload = result.dict() if hasattr(result, "dict") else result.model_dump()
+        if isinstance(payload.get("timestamp"), datetime):
+            payload["timestamp"] = payload["timestamp"].isoformat()
+        data["sus_scores"].append(payload)
+        _save(path, data)
+    return score
+
+
+def record_likert_ratings(
+    user_id: str,
+    user_name: str,
+    ratings: Dict[str, int],
+    path: Path = DEFAULT_PATH,
+) -> None:
+    """Record Likert-scale ratings for learning objectives."""
+    result = LikertRating(
+        user_id=user_id,
+        user_name=user_name,
+        ratings=ratings,
+    )
+    lock = FileLock(str(path) + LOCK_SUFFIX)
+    with lock:
+        data = _load(path)
+        payload = result.dict() if hasattr(result, "dict") else result.model_dump()
+        if isinstance(payload.get("timestamp"), datetime):
+            payload["timestamp"] = payload["timestamp"].isoformat()
+        data["likert_ratings"].append(payload)
         _save(path, data)

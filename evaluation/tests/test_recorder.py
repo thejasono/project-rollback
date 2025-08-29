@@ -33,6 +33,7 @@ def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     assert "user_name" in result and result["user_name"] == "Alice"
     assert "timestamp" in result
     assert result["metadata"] == {"extra": "info"}
+    assert result["phase"] == "post"
     assert result["answers"][0]["question_id"] == "q1"
 
     # Ensure the timestamp is in ISO format

@@ -6,13 +6,19 @@ users understand portfolio risk metrics.
 ## Recording Data
 
 Use `record_interaction` and `record_quiz_result` to append events and quiz
-scores to `evaluation_results.json`:
+scores to `evaluation_results.json`. The `phase` argument differentiates
+baseline ("pre") from post-session ("post") quizzes:
 
 ```python
-from evaluation import record_interaction, record_quiz_result
+from evaluation import (
+    record_interaction,
+    record_quiz_result,
+    record_baseline_quiz_result,
+)
 
 record_interaction("user1", "viewed_tutorial")
 record_quiz_result("user1", "Alice", 0.8, {"question": "risk metric"})
+record_baseline_quiz_result("user1", "Alice", 0.5, {"question": "risk metric"})
 
 {
   "user_id": "user1",
@@ -22,7 +28,8 @@ record_quiz_result("user1", "Alice", 0.8, {"question": "risk metric"})
     { "question_id": "q1", "selected_option": "a" }
   ],
   "timestamp": "2023-01-01T00:00:00",
-  "metadata": {}
+  "metadata": {},
+  "phase": "post"
 }
 ```
 
@@ -33,27 +40,22 @@ quantitative insight into user experience or learning gains.
 
 ### Adopt a standardized usability metric
 
-A short, validated instrument like the System Usability Scale (SUS)
-produces a single 0-100 score that can be benchmarked against competing
-tools.
 
-**Suggested task:** Integrate the System Usability Scale.
+Use `record_sus_score` to store responses to the System Usability Scale and
+compute a benchmarkable 0-100 usability score.
 
 ### Measure learning via pre/post comparison
 
-No baseline is captured, so improvements attributable to the tool cannot
-be quantified.
-
-**Suggested task:** Add a pre-session baseline quiz.
+Capture a baseline using `record_baseline_quiz_result` and compare it with a
+post-session `record_quiz_result` to quantify knowledge gains.
 
 ### Capture problem-statement alignment and satisfaction
 
-Self-reported understanding, confidence, and satisfaction help validate
-the learning objectives but are absent.
+Collect subjective feedback on learning objectives by calling
+`record_likert_ratings` with Likert-scale responses.
 
-**Suggested task:** Collect Likert ratings on learning objectives.
+These additions yield objective scores (knowledge gain), standardized
+usability metrics (SUS), and subjective ratings tied to the problem
+statement—providing a robust quantitative basis for comparing this
+optimizer against alternative tools.
 
-These additions will yield objective scores (knowledge gain),
-standardized usability metrics (SUS), and subjective ratings tied to the
-problem statement—providing a robust quantitative basis for comparing
-this optimizer against alternative tools.

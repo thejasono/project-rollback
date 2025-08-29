@@ -24,4 +24,24 @@ class QuizResult(BaseModel):
     answers: List[QuizAnswer]
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     metadata: Dict[str, Any] = Field(default_factory=dict)
+    phase: str = Field(default="post")
+
+
+class SUSResult(BaseModel):
+    """Score and responses for the System Usability Scale."""
+
+    user_id: str
+    user_name: str
+    responses: List[int] = Field(min_items=10, max_items=10)
+    score: float
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
+
+class LikertRating(BaseModel):
+    """User ratings for learning objectives."""
+
+    user_id: str
+    user_name: str
+    ratings: Dict[str, int]
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
 
