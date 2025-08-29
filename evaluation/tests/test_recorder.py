@@ -3,15 +3,16 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from evaluation.recorder import record_interaction, record_quiz_result
+from evaluation import recorder
 from evaluation.baseline import load_scores
 
 
 def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     path = tmp_path / "results.json"
+    recorder.DEFAULT_CSV_PATH = tmp_path / "answers.csv"
 
-    record_interaction("u1", "click", {"page": "home"}, path=path)
-    record_quiz_result(
+    recorder.record_interaction("u1", "click", {"page": "home"}, path=path)
+    recorder.record_quiz_result(
         "u1",
         0.8,
         {
