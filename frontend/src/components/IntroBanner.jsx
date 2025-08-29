@@ -3,7 +3,7 @@ export default function IntroBanner() {
     <div className="alert alert-info mb-4">
       <h5>Problem Statement</h5>
       <p>
-        This portfolio tool is an educational sandbox. Upload sample data,
+        This portfolio tool is an educational sandbox. Upload the sample CSV,
         adjust parameters, and see how risk and return respond. The dashboard,
         forms, and chatbot support experimentation and do not provide financial
         advice or automated trading.

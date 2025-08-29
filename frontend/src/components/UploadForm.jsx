@@ -25,11 +25,11 @@ export default function UploadForm({ onUploaded }) {
       const res = await uploadCSV(file);
       const returned = res.data.normalized_csv_path;
       const first = Array.isArray(returned) ? returned[0] : returned;
-      setMessage("Upload successful.");
+      setMessage("Sample CSV uploaded successfully.");
       if (onUploaded && first) onUploaded(first);
     } catch (err) {
       console.error(err);
-      setMessage("Upload failed.");
+      setMessage("Sample CSV upload failed.");
     }
   }
 
@@ -48,7 +48,7 @@ export default function UploadForm({ onUploaded }) {
   return (
     <div className="my-3">
       <button type="button" className="btn btn-primary me-2" onClick={handleUpload}>
-        Upload CSV
+        Upload Sample CSV
       </button>
       <button
         type="button"
