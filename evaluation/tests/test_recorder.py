@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+from datetime import datetime
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from evaluation import recorder
@@ -30,6 +31,8 @@ def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     assert data["quiz_results"][0]["user_name"] == "Alice"
     assert data["quiz_results"][0]["metadata"] == {"extra": "info"}
     assert data["quiz_results"][0]["answers"][0]["question_id"] == "q1"
+    # Ensure the timestamp is in ISO format
+    datetime.fromisoformat(data["quiz_results"][0]["timestamp"])
 
     # Ensure load_scores can parse the recorded results
     assert load_scores(path) == [0.8]

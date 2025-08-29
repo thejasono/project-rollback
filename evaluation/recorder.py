@@ -51,7 +51,11 @@ def _save(path: Path, data: Dict[str, List[Dict[str, Any]]]) -> None:
 
 
 def _append_answers_csv(
-    path: Path, user_id: str, user_name: str, answers: List[QuizAnswer]
+    path: Path,
+    user_id: str,
+    user_name: str,
+    answers: List[QuizAnswer],
+    timestamp: datetime,
 ) -> None:
     """Append quiz answers to a CSV file.
 
@@ -65,6 +69,8 @@ def _append_answers_csv(
         Display name for the user associated with the answers.
     answers:
         List of answers to record.
+    timestamp:
+        Time at which the quiz result was recorded.
     """
     lock = FileLock(str(path) + LOCK_SUFFIX)
     with lock:
@@ -72,10 +78,17 @@ def _append_answers_csv(
         with path.open("a", newline="", encoding="utf-8") as fh:
             writer = csv.DictWriter(
                 fh,
-                fieldnames=["user_id", "user_name", "question_id", "selected_option"],
+                fieldnames=[
+                    "user_id",
+                    "user_name",
+                    "question_id",
+                    "selected_option",
+                    "timestamp",
+                ],
             )
             if is_new:
                 writer.writeheader()
+            ts = timestamp.isoformat()
             for ans in answers:
                 writer.writerow(
                     {
@@ -83,6 +96,7 @@ def _append_answers_csv(
                         "user_name": user_name,
                         "question_id": ans.question_id,
                         "selected_option": ans.selected_option,
+                        "timestamp": ts,
                     }
                 )
 
@@ -162,7 +176,9 @@ def record_quiz_result(
         timestamp=datetime.utcnow(),
     )
 
-    _append_answers_csv(DEFAULT_CSV_PATH, user_id, user_name, answers)
+    _append_answers_csv(
+        DEFAULT_CSV_PATH, user_id, user_name, answers, result.timestamp
+    )
 
     lock = FileLock(str(path) + LOCK_SUFFIX)
     with lock:
