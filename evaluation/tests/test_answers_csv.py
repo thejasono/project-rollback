@@ -38,15 +38,25 @@ def test_answers_appended_to_csv(tmp_path: Path) -> None:
         ]
         rows = list(reader)
 
-    assert rows[0]["user_id"] == "u1"
-    assert rows[0]["user_name"] == "Alice"
-    assert rows[0]["question_id"] == "q1"
-    assert rows[0]["selected_option"] == "A"
-    assert rows[1]["user_id"] == "u2"
-    assert rows[1]["user_name"] == "Bob"
-    assert rows[1]["question_id"] == "q2"
-    assert rows[1]["selected_option"] == "B"
+    assert len(rows) == 2
+    expected_rows = [
+        {
+            "user_id": "u1",
+            "user_name": "Alice",
+            "question_id": "q1",
+            "selected_option": "A",
+        },
+        {
+            "user_id": "u2",
+            "user_name": "Bob",
+            "question_id": "q2",
+            "selected_option": "B",
+        },
+    ]
 
-    for row in rows:
-        # Ensure the timestamp column contains an ISO-formatted datetime
+    for row, expected in zip(rows, expected_rows):
+        for key, value in expected.items():
+            assert row[key] == value
+        # Ensure a timestamp column exists and is ISO-formatted
+        assert "timestamp" in row
         assert isinstance(datetime.fromisoformat(row["timestamp"]), datetime)
