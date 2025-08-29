@@ -1,4 +1,6 @@
+import csv
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -25,7 +27,26 @@ def test_answers_appended_to_csv(tmp_path: Path) -> None:
         path=json_path,
     )
 
-    content = csv_path.read_text(encoding="utf-8").splitlines()
-    assert content[0] == "user_id,user_name,question_id,selected_option"
-    assert content[1] == "u1,Alice,q1,A"
-    assert content[2] == "u2,Bob,q2,B"
+    with csv_path.open(encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        assert reader.fieldnames == [
+            "user_id",
+            "user_name",
+            "question_id",
+            "selected_option",
+            "timestamp",
+        ]
+        rows = list(reader)
+
+    assert rows[0]["user_id"] == "u1"
+    assert rows[0]["user_name"] == "Alice"
+    assert rows[0]["question_id"] == "q1"
+    assert rows[0]["selected_option"] == "A"
+    assert rows[1]["user_id"] == "u2"
+    assert rows[1]["user_name"] == "Bob"
+    assert rows[1]["question_id"] == "q2"
+    assert rows[1]["selected_option"] == "B"
+
+    for row in rows:
+        # Ensure the timestamp column contains an ISO-formatted datetime
+        assert isinstance(datetime.fromisoformat(row["timestamp"]), datetime)
