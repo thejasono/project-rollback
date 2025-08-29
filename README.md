@@ -1,17 +1,25 @@
 # Portfolio Optimizer
 *Interactive dashboard, forms, and chatbot for learning portfolio optimization.*
 
-A multi-service application for exploring portfolio-optimization concepts with an educational helper that answers questions for learning purposes. The project is composed of three main components that can be run together using Docker or individually during development. This project is not a training bot or a financial-advice tool.
+A multi-service application for exploring portfolio-optimization concepts with an educational helper that answers questions for learning purposes. The project is composed of three main components that can be run together using Docker or individually during development.
 
 ## Problem Statement
 
-Portfolio optimization involves selecting asset allocations that balance expected return against risk under realistic constraints. Commercial robo‑advisors and broker dashboards often pursue optimal weights behind closed doors, offering little transparency or opportunity for experimentation. This project fills that gap by pairing state‑of‑the‑art open‑source optimizers with an interactive sandbox. Users can upload sample data, adjust assumptions, and observe how mean‑variance, maximum Sharpe, and risk‑parity models respond. The dashboard surfaces portfolio metrics, the configuration forms gather hypotheses, and a retrieval‑augmented chatbot explains each step so learners can critically evaluate methodology and trade‑offs. Results are illustrative and intended solely for education.
+Users can play with sample portfolio data, adjust allocations and other inputs through the dashboard forms, and study how risk and return metrics respond. The dashboard, forms, and integrated chatbot all support this hands-on exploration. This application is an educational sandbox, not an automatic optimizer or advisory tool.
+
+## Problem Statement
+
+Portfolio optimization involves selecting asset weights that balance risk and return under various constraints. New investors often lack tools to experiment with strategies and see how decisions affect performance. This project provides an educational environment where users can upload sample data, run optimization algorithms, and interpret the results. The dashboard surfaces portfolio metrics, the configuration forms gather inputs, and the chatbot answers questions so learners can understand the system objectives and trade-offs.
+
+## Problem Statement
+
+Portfolio optimization involves selecting asset allocations that balance expected return against risk under realistic constraints. Commercial robo‑advisors and broker dashboards often pursue optimal weights behind closed doors, offering little transparency or opportunity for experimentation. This project fills that gap by pairing state‑of‑the‑art open‑source optimizers with an interactive sandbox. Users can upload sample data, adjust assumptions, and observe how mean‑variance, maximum Sharpe, and risk‑parity models respond. The dashboard surfaces portfolio metrics, the configuration forms gather hypotheses, and a chatbot powered by a pre-trained Mistral model explains each step so learners can critically evaluate methodology and trade‑offs. Results are illustrative and intended solely for education.
 
 ## Architecture
 
 - **frontend/** – React + Vite interface for uploading data, configuring strategies and viewing optimization results.
 - **summerprojectcodex/** – Flask API that normalizes uploaded CSV data and runs optimization algorithms via [PyPortfolioOpt](https://github.com/robertmartin8/PyPortfolioOpt).
-- **AI_chatbot/** – Retrieval-augmented educational Q&A service that indexes project documentation and answers questions through a Flask endpoint.
+- **AI_chatbot/** – Educational Q&A service powered by a pre-trained Mistral model and served through a Flask endpoint.
 - **docker-compose.yml** – Orchestrates the frontend, engine and learning assistant services for a full stack deployment.
 
 ## Setup
@@ -59,12 +67,19 @@ python server.py
 ```
 
 The learning assistant service exposes `/health` and question answering endpoints on port **8000**.
+On first run the `mistralai/Mistral-7B-Instruct-v0.2` weights (~13 GB) are
+downloaded to the Hugging Face cache. A GPU with at least 16 GB of memory is
+recommended. To pre-fetch the model, run:
+
+```bash
+python -c "from transformers import AutoModelForCausalLM, AutoTokenizer; AutoTokenizer.from_pretrained('mistralai/Mistral-7B-Instruct-v0.2'); AutoModelForCausalLM.from_pretrained('mistralai/Mistral-7B-Instruct-v0.2')"
+```
 
 ## Repository Structure
 
 ```
 portfolio-optimizer/
-├── AI_chatbot/           # RAG-based documentation learning assistant
+├── AI_chatbot/           # Mistral-based documentation learning assistant
 ├── frontend/             # Vite/React UI
 ├── summerprojectcodex/   # Portfolio optimization engine
 ├── docker-compose.yml    # Container orchestration

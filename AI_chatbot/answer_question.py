@@ -28,17 +28,7 @@ except Exception:  # minimal fallback implementations
         def add_ai_message(self, content: str) -> None:
             self.messages.append(AIMessage(content))
 
-try:  # pragma: no cover - optional dependency
-    from retrieve import retrieve  # type: ignore
-except Exception:
-    def retrieve(query: str):  # type: ignore
-        return []
-
-try:  # pragma: no cover - optional dependency
-    from ollama_chat import call_ollama  # type: ignore
-except Exception:
-    def call_ollama(prompt: str) -> str:  # type: ignore
-        return ""
+from mistral_client import generate
 
 from metric_parser import parse_metrics
 from strategy_prompts import get_prompt_for_strategy
@@ -78,12 +68,10 @@ def _get_memory(session_id: str) -> ChatMessageHistory:
 
 def build_prompt(
     query: str,
-    docs: List[object],
     strategy_context: str = "",
     memory: ChatMessageHistory | None = None,
 ) -> str:
     """Compose the full prompt for the LLM."""
-    context = "\n\n".join(getattr(doc, "page_content", str(doc)) for doc in docs)
 
     history_lines: List[str] = []
     if memory:
@@ -102,10 +90,8 @@ def build_prompt(
         "You are a friendly educational guide with knowledge of portfolio optimization. "
         "Provide clear, accessible explanations and simple examples when helpful. "
         "All responses are for learning purposes only and are not financial advice.\n"
-        "Answer user questions plainly. Avoid saying \"based on the context\" — just answer naturally. "
-        "Only use the context if it helps.\n\n"
-        f"{history}{strategy_block}\n"
-        f"Context:\n{context}\n\n"
+        "Answer user questions plainly and naturally.\n\n"
+        f"{history}{strategy_block}"
         f"User: {query}\nAssistant:"
     )
     return prompt
@@ -138,9 +124,8 @@ def answer_question(query: str, session_id: str = "global") -> str:
         strategy_context = get_prompt_for_strategy("min_variance")
 
     memory = _get_memory(session_id)
-    docs = retrieve(query)
-    prompt = build_prompt(query, docs, strategy_context, memory)
-    response = call_ollama(prompt)
+    prompt = build_prompt(query, strategy_context, memory)
+    response = generate(prompt)
     memory.add_user_message(query)
     memory.add_ai_message(response)
     return response

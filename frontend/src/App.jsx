@@ -12,7 +12,11 @@ import DrawdownChart from "./components/DrawdownChart.jsx";
 import LearningAssistantPanel from "./components/LearningAssistantPanel.jsx";
 import OptimizationSummary from "./components/OptimizationSummary.jsx";
 import KPIGrid from "./components/KPIGrid.jsx";
+<<<<<<< Updated upstream
 import { toDrawdown } from "./utils/metrics.js";
+=======
+import IntroBanner from "./components/IntroBanner.jsx";
+>>>>>>> Stashed changes
 import { runOptimization } from "./services/api.js";
 
 function normalizePercent(value) {
@@ -133,6 +137,7 @@ export default function App() {
 
   return (
     <div className="container my-4">
+      <IntroBanner />
       <CSVUpload onUploaded={setNormalizedPath} />
       <div className="mb-3" style={{ maxWidth: "300px" }}>
         <StrategySelector

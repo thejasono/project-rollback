@@ -15,8 +15,7 @@ def fresh_module(monkeypatch, ttl="3600"):
 
 def test_memory_isolation(monkeypatch):
     aq = fresh_module(monkeypatch)
-    monkeypatch.setattr(aq, "retrieve", lambda q: [])
-    monkeypatch.setattr(aq, "call_ollama", lambda prompt: "ok")
+    monkeypatch.setattr(aq, "generate", lambda prompt: "ok")
 
     aq.answer_question("hi", session_id="a")
     aq.answer_question("hello", session_id="b")
@@ -33,8 +32,7 @@ def test_memory_isolation(monkeypatch):
 
 def test_memory_cleanup(monkeypatch):
     aq = fresh_module(monkeypatch, ttl="1")
-    monkeypatch.setattr(aq, "retrieve", lambda q: [])
-    monkeypatch.setattr(aq, "call_ollama", lambda prompt: "ok")
+    monkeypatch.setattr(aq, "generate", lambda prompt: "ok")
 
     monkeypatch.setattr(aq, "_get_now", lambda: 0)
     aq.answer_question("hi", session_id="old")
