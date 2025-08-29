@@ -1,8 +1,9 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, Response
 from flask_cors import CORS
 from normalization_api_handler import handle_normalization
 from optimizer import optimize_from_file, OptimizationSettings
 import os
+import json
 import pandas as pd
 import sys
 
@@ -15,7 +16,7 @@ os.makedirs(NORMALIZED_DIR, exist_ok=True)
 os.makedirs(DATA_DIR, exist_ok=True)
 
 sys.path.append(PROJECT_ROOT)
-from evaluation.recorder import record_quiz_result
+from evaluation.recorder import record_quiz_result, DEFAULT_PATH as EVAL_RESULTS_PATH
 
 
 def is_safe_path(path: str, base: str) -> bool:
@@ -204,6 +205,46 @@ def quiz_handler():
         return jsonify({'status': 'error', 'message': 'failed to record result'}), 500
 
     return jsonify({'status': 'success', 'score': score}), 200
+
+
+@app.route('/evaluation/export', methods=['GET'])
+def evaluation_export():
+    fmt = (request.args.get('format', 'json') or 'json').lower()
+    try:
+        with open(EVAL_RESULTS_PATH, encoding='utf-8') as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        data = {"interactions": [], "quiz_results": []}
+
+    interactions = data.get('interactions', [])
+    quiz_results = data.get('quiz_results', [])
+    avg_score = (
+        sum(q.get('score', 0) for q in quiz_results) / len(quiz_results)
+        if quiz_results
+        else 0.0
+    )
+    metrics = {
+        'num_interactions': len(interactions),
+        'num_quiz_results': len(quiz_results),
+        'average_quiz_score': avg_score,
+    }
+
+    if fmt == 'csv':
+        from io import StringIO
+        import csv
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['metric', 'value'])
+        for k, v in metrics.items():
+            writer.writerow([k, v])
+        csv_data = output.getvalue()
+        return Response(
+            csv_data,
+            mimetype='text/csv',
+            headers={'Content-Disposition': 'attachment; filename=evaluation_metrics.csv'},
+        )
+    return jsonify(metrics)
     
 
 @app.route('/upload', methods=['GET'])
