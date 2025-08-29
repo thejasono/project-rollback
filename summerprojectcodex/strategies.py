@@ -203,15 +203,26 @@ def optimize_black_litterman(market_weights, S, views, confidences, risk_free_ra
     tau = 0.05
 
     if isinstance(views, pd.DataFrame):
-        if views.shape[1] == 1:
+        if "view" in views.columns:
+            Q = views["view"].values.astype(float)
+            P_df = views.drop(columns=["view"]).reindex(columns=tickers).fillna(0.0)
+            P = P_df.values.astype(float)
+        elif views.shape[1] == 1:
             views = views.iloc[:, 0]
+            Q = views.values.astype(float)
+            P = np.zeros((len(views), len(tickers)))
+            for i, asset in enumerate(views.index):
+                if asset in tickers:
+                    P[i, tickers.index(asset)] = 1.0
+                else:
+                    raise ValueError(f"View asset {asset} not in covariance matrix")
         else:
-            raise ValueError("Views DataFrame must contain a single column")
-
-    if views is None or len(views) == 0:
+            raise ValueError("Views DataFrame must contain a 'view' column or a single column")
+    elif views is None or len(views) == 0:
         P = np.zeros((0, len(tickers)))
         Q = np.array([])
     else:
+        views = pd.Series(views)
         Q = views.values.astype(float)
         P = np.zeros((len(views), len(tickers)))
         for i, asset in enumerate(views.index):

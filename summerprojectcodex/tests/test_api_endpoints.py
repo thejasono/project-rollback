@@ -4,6 +4,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from app import app
+from normalization_api_handler import UPLOAD_FOLDER
 
 
 def test_normalize_and_optimize_endpoints():
@@ -74,3 +75,17 @@ def test_optimize_rejects_path_traversal():
         json={"normalized_csv_path": "../data/mock_portfolio.csv", "method": "max_sharpe"},
     )
     assert resp.status_code == 400
+
+
+def test_normalize_removes_upload(tmp_path):
+    client = app.test_client()
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    upload_name = "temp_upload.csv"
+    with open(data_dir / "mock_portfolio.csv", "rb") as f:
+        resp = client.post(
+            "/normalize",
+            data={"file": (f, upload_name)},
+            content_type="multipart/form-data",
+        )
+    assert resp.status_code == 200
+    assert not (Path(UPLOAD_FOLDER) / upload_name).exists()

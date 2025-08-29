@@ -179,10 +179,8 @@ Required fields and defaults:
 ```json
 {
   "market_weights": { "SPY": 0.6, "EFA": 0.3, "IEF": 0.1 },
-  "views": [
-    { "tickers": ["SPY", "EFA"], "weights": [1, -1], "view": 0.01 }
-  ],
-  "confidences": [0.5]
+  "views": { "SPY": 0.01, "EFA": -0.01 },
+  "confidences": { "SPY": 0.5, "EFA": 0.5 }
 }
 ```
 
