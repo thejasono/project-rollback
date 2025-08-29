@@ -2,7 +2,8 @@ import { useState } from "react";
 import { uploadCSV } from "../services/api.js";
 import SampleDataModal from "./SampleDataModal.jsx";
 
-const SAMPLE_PATH = "/data/normalized_mock_portfolio.csv";
+// Ensure path works even when app is served from a subdirectory
+const SAMPLE_PATH = `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`;
 
 export default function UploadForm({ onUploaded }) {
   const [message, setMessage] = useState("");
