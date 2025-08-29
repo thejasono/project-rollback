@@ -40,6 +40,7 @@ quantitative insight into user experience or learning gains.
 
 ### Adopt a standardized usability metric
 
+
 Use `record_sus_score` to store responses to the System Usability Scale and
 compute a benchmarkable 0-100 usability score.
 
