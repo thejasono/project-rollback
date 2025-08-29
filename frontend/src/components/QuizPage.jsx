@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { submitQuiz, fetchQuizQuestions } from "../services/api.js";
-import { useUser } from "../utils/user.js";
+import { useUser } from "../utils/user.jsx";
 import { useExplorationProgress } from "./ExplorationProgress.jsx";
 
 export default function QuizPage() {

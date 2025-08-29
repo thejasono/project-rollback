@@ -2,7 +2,7 @@ FROM python:3.13.5-slim
 WORKDIR /app
 
 # Install Python dependencies
-COPY summerprojectcodex/requirements.txt 
+COPY summerprojectcodex/requirements.txt requirements.txt
 RUN apt-get update \
     && apt-get install -y build-essential libatlas-base-dev \
     && rm -rf /var/lib/apt/lists/* \
