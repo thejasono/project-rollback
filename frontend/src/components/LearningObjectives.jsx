@@ -4,7 +4,7 @@ export default function LearningObjectives() {
       <div className="card-body">
         <h5 className="card-title">Problem Statement</h5>
         <p className="card-text">
-          This portfolio tool is an educational sandbox. Upload sample data,
+          This portfolio tool is an educational sandbox. Upload the sample CSV,
           adjust parameters, and see how risk and return respond. The dashboard,
           forms, and chatbot support experimentation and do not provide financial
           advice or automated trading.
