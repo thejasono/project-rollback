@@ -30,6 +30,8 @@ def generate(prompt: str, max_tokens: int = 512) -> str:
         return ""
 
     inputs = _tokenizer(prompt, return_tensors="pt").to(_model.device)
+    input_length = inputs["input_ids"].shape[-1]
     output_ids = _model.generate(**inputs, max_new_tokens=max_tokens)
-    result = _tokenizer.decode(output_ids[0], skip_special_tokens=True)
-    return result[len(prompt) :].strip()
+    new_tokens = output_ids[0, input_length:]
+    result = _tokenizer.decode(new_tokens, skip_special_tokens=True)
+    return result.strip()
