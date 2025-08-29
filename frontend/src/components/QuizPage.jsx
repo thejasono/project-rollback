@@ -12,6 +12,8 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState([]);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [results, setResults] = useState([]);
+  const [score, setScore] = useState(null);
 
   useEffect(() => {
     if (!meetsThresholds) return;
@@ -42,10 +44,9 @@ export default function QuizPage() {
     }));
     try {
       const res = await submitQuiz({ user_id: userId, answers: payloadAnswers });
+      setScore(res.data?.score ?? 0);
+      setResults(res.data?.results || []);
       setSaved(true);
-      if (res.data?.score !== undefined) {
-        setTimeout(() => navigate("/"), 1500);
-      }
     } catch (err) {
       setError("Quiz submission failed");
     }
@@ -65,7 +66,27 @@ export default function QuizPage() {
       <h2>Quiz</h2>
       {error && <p className="text-danger">{error}</p>}
       {saved ? (
-        <p className="text-success">Results saved</p>
+        <div>
+          <p className="text-success">
+            Your Score: {score}/{results.length}
+          </p>
+          {results.map((r) => {
+            const q = questions.find((q) => q.id === r.question_id);
+            return (
+              <div key={r.question_id} className="mb-3">
+                <p>{q?.question}</p>
+                <p>
+                  Your answer: {r.selected_option} {r.correct ? "(Correct)" : "(Incorrect)"}
+                </p>
+                <p>Correct answer: {r.correct_answer}</p>
+                <p className="text-muted">{r.explanation}</p>
+              </div>
+            );
+          })}
+          <button className="btn btn-secondary" onClick={() => navigate("/")}>
+            Return Home
+          </button>
+        </div>
       ) : (
         <form onSubmit={handleSubmit}>
           {questions.map((q, qIdx) => (
