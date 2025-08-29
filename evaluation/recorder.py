@@ -117,7 +117,10 @@ def record_quiz_result(
     lock = FileLock(str(path) + LOCK_SUFFIX)
     with lock:
         data = _load(path)
-        # Pydantic v1: .dict(); v2: .model_dump(). Prefer .dict() for broad compatibility.
+        # Pydantic v1: ``dict``; v2: ``model_dump``. Normalize the timestamp to a
+        # JSON-serializable string for either version.
         payload = result.dict() if hasattr(result, "dict") else result.model_dump()
+        if isinstance(payload.get("timestamp"), datetime):
+            payload["timestamp"] = payload["timestamp"].isoformat()
         data["quiz_results"].append(payload)
         _save(path, data)
