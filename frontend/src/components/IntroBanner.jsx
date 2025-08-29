@@ -14,6 +14,10 @@ export default function IntroBanner() {
         equal-weight portfolio?
       </p>
       <h5>Learning Objectives</h5>
+      <p>
+        By the end of this session, you'll understand what these classical
+        strategies are and how they affect your portfolio's risk and return.
+      </p>
       <ul className="mb-0">
         <li>
           Run at least two of the listed strategies on the sample dataset.
@@ -23,8 +27,8 @@ export default function IntroBanner() {
           highest Sharpe ratio.
         </li>
         <li>
-          Summarize in two sentences how each strategy alters portfolio
-          risk/return.
+          Describe in one sentence how each strategy changes your portfolio's
+          risk and return.
         </li>
         <li>
           Complete a three-question survey rating your understanding on a 1–5
