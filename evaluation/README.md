@@ -58,4 +58,3 @@ These additions yield objective scores (knowledge gain), standardized
 usability metrics (SUS), and subjective ratings tied to the problem
 statement—providing a robust quantitative basis for comparing this
 optimizer against alternative tools.
-

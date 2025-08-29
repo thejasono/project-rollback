@@ -2,25 +2,28 @@ import { useState } from "react";
 import { uploadCSV } from "../services/api.js";
 import SampleDataModal from "./SampleDataModal.jsx";
 
-// Ensure path works even when app is served from a subdirectory
-const SAMPLE_PATH = `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`;
+// Paths to bundled sample data. `SAMPLE_RAW_PATH` is the unnormalized
+// portfolio used for upload, while `SAMPLE_NORMALIZED_PATH` previews the
+// normalized file learners will ultimately work with.
+const SAMPLE_RAW_PATH = `${import.meta.env.BASE_URL}data/mock_portfolio.csv`;
+const SAMPLE_NORMALIZED_PATH = `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`;
 
 export default function UploadForm({ onUploaded }) {
   const [message, setMessage] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [rows, setRows] = useState([]);
 
-  async function fetchSampleText() {
-    const res = await fetch(SAMPLE_PATH);
+  async function fetchSampleText(path) {
+    const res = await fetch(path);
     if (!res.ok) throw new Error("Failed to fetch sample");
     return await res.text();
   }
 
   async function handleUpload() {
     try {
-      const text = await fetchSampleText();
+      const text = await fetchSampleText(SAMPLE_RAW_PATH);
       const blob = new Blob([text], { type: "text/csv" });
-      const file = new File([blob], "normalized_mock_portfolio.csv", {
+      const file = new File([blob], "mock_portfolio.csv", {
         type: "text/csv",
       });
       const res = await uploadCSV(file);
@@ -36,7 +39,7 @@ export default function UploadForm({ onUploaded }) {
 
   async function handleViewSample() {
     try {
-      const text = await fetchSampleText();
+      const text = await fetchSampleText(SAMPLE_NORMALIZED_PATH);
       const lines = text.trim().split(/\r?\n/).slice(0, 6);
       const parsed = lines.map((line) => line.split(","));
       setRows(parsed);
