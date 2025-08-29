@@ -24,7 +24,11 @@ const STRATEGY_FIELDS = {
   black_litterman: [
     { name: "market_weights", label: "Market Weights", type: "json" },
     { name: "views", label: "Views", type: "json" },
-    { name: "confidences", label: "Confidences", type: "json" }
+    {
+      name: "confidences",
+      label: "Ticker Confidences",
+      type: "json"
+    }
   ]
 };
 
@@ -55,7 +59,7 @@ const HELP_TEXTS = {
     views:
       "Investor views as JSON. Example: [{ \"tickers\": [\"SPY\", \"EFA\"], \"weights\": [1, -1], \"view\": 0.01 }]",
     confidences:
-      "Confidence levels aligned with views. Example: [0.5]"
+      "Confidence levels for each ticker. Example: { \"SPY\": 0.5, \"EFA\": 0.5 }"
   }
 };
 
@@ -81,10 +85,10 @@ export default function StrategyForm({
       : '{ "SPY": 0.6, "EFA": 0.3, "IEF": 0.1 }',
     views: initialParams.views
       ? JSON.stringify(initialParams.views)
-      : '[{ "tickers": ["SPY", "EFA"], "weights": [1, -1], "view": 0.01 }]'
+      : '[{ "tickers": ["SPY", "EFA"], "weights": [1, -1], "view": 0.01 }]',
     confidences: initialParams.confidences
       ? JSON.stringify(initialParams.confidences)
-      : "[0.5]"
+      : '{ "SPY": 0.5, "EFA": 0.5 }'
   }));
 
   const [errors, setErrors] = useState({});
