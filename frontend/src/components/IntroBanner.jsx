@@ -9,22 +9,26 @@ export default function IntroBanner() {
         advice or automated trading.
       </p>
       <p className="mb-3">
-        How do different portfolio optimization strategies adjust risk and
-        return?
+        How do mean-variance, max Sharpe, and risk parity strategies change
+        expected return, volatility, and Sharpe ratio compared with an
+        equal-weight portfolio?
       </p>
       <h5>Learning Objectives</h5>
       <ul className="mb-0">
         <li>
-          Develop a clear understanding of classical optimization strategies by
-          experimenting with mock data.
+          Run at least two of the listed strategies on the sample dataset.
         </li>
         <li>
-          By the end of the session, explain how each strategy affects your
-          portfolio's risk and return.
+          Record each strategy's expected return and volatility and note the
+          highest Sharpe ratio.
         </li>
         <li>
-          Afterward, complete a short survey to answer questions and give
-          feedback so learning can be measured.
+          Summarize in two sentences how each strategy alters portfolio
+          risk/return.
+        </li>
+        <li>
+          Complete a three-question survey rating your understanding on a 1–5
+          scale.
         </li>
       </ul>
     </div>
