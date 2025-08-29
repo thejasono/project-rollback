@@ -18,14 +18,16 @@ How do mean-variance, max Sharpe, and risk parity strategies change expected ret
 
 ## Learning Objectives (Measurable Outcomes)
 
-By the end of a session, you'll understand what mean-variance, max Sharpe, and
-risk parity strategies are and how they affect your portfolio's risk and
-return.
+By the end of a session, you'll have a clear understanding of what
+mean-variance, max Sharpe, and risk parity strategies are and how they change
+your portfolio's expected return, volatility, and Sharpe ratio compared with an
+equal-weight portfolio.
 
-1. Run at least two of the listed strategies (mean-variance, max Sharpe, risk parity) on the sample dataset.
-2. Record each strategy's expected return and volatility and note the highest Sharpe ratio.
+1. Run at least two of the strategies—mean-variance, max Sharpe, or risk parity—on the sample dataset.
+2. Record each strategy's expected return, volatility, and Sharpe ratio relative to an equal-weight baseline.
 3. Describe in one sentence how each strategy changes your portfolio's risk and return.
-4. Complete a three-question survey rating your understanding on a 1–5 scale.
+4. Complete a three-question survey (results stored in the [evaluation](evaluation/README.md) module) rating your understanding on a 1–5 scale.
+
 
 ## Architecture
 
