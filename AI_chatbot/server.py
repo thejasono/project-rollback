@@ -14,7 +14,11 @@ def chat():
     payload = request.get_json() or {}
     user_msg = payload.get("message", "")
     session_id = payload.get("session_id") or request.headers.get("X-Session-ID") or request.remote_addr
-    reply = answer_question(user_msg, session_id=session_id)
+    try:
+        reply = answer_question(user_msg, session_id=session_id)
+    except Exception:
+        app.logger.exception("failed to generate response")
+        return jsonify({"error": "failed to generate response"}), 500
     return jsonify({"reply": reply})
 
 if __name__ == "__main__":
