@@ -9,13 +9,13 @@ import sys
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(BASE_DIR)
-NORMALIZED_DIR = os.path.join(PROJECT_ROOT, "normalized")
-DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+ROOT_DIR = os.path.dirname(BASE_DIR)
+NORMALIZED_DIR = os.path.join(ROOT_DIR, "normalized")
+DATA_DIR = os.path.join(ROOT_DIR, "data")
 os.makedirs(NORMALIZED_DIR, exist_ok=True)
 os.makedirs(DATA_DIR, exist_ok=True)
 
-sys.path.append(PROJECT_ROOT)
+sys.path.append(ROOT_DIR)
 from evaluation.recorder import record_quiz_result, DEFAULT_PATH as EVAL_RESULTS_PATH
 
 
