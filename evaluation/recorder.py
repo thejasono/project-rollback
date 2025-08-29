@@ -50,7 +50,9 @@ def _save(path: Path, data: Dict[str, List[Dict[str, Any]]]) -> None:
         json.dump(data, fh, indent=2, ensure_ascii=False)
 
 
-def _append_answers_csv(path: Path, user_id: str, answers: List[QuizAnswer]) -> None:
+def _append_answers_csv(
+    path: Path, user_id: str, user_name: str, answers: List[QuizAnswer]
+) -> None:
     """Append quiz answers to a CSV file.
 
     Parameters
@@ -59,6 +61,8 @@ def _append_answers_csv(path: Path, user_id: str, answers: List[QuizAnswer]) -> 
         Destination CSV file.
     user_id:
         Identifier for the user associated with the answers.
+    user_name:
+        Display name for the user associated with the answers.
     answers:
         List of answers to record.
     """
@@ -67,7 +71,8 @@ def _append_answers_csv(path: Path, user_id: str, answers: List[QuizAnswer]) -> 
         is_new = not path.exists()
         with path.open("a", newline="", encoding="utf-8") as fh:
             writer = csv.DictWriter(
-                fh, fieldnames=["user_id", "question_id", "selected_option"]
+                fh,
+                fieldnames=["user_id", "user_name", "question_id", "selected_option"],
             )
             if is_new:
                 writer.writeheader()
@@ -75,6 +80,7 @@ def _append_answers_csv(path: Path, user_id: str, answers: List[QuizAnswer]) -> 
                 writer.writerow(
                     {
                         "user_id": user_id,
+                        "user_name": user_name,
                         "question_id": ans.question_id,
                         "selected_option": ans.selected_option,
                     }
@@ -116,6 +122,7 @@ def record_interaction(
 
 def record_quiz_result(
     user_id: str,
+    user_name: str,
     score: float,
     details: Dict[str, Any] | None = None,
     path: Path = DEFAULT_PATH,
@@ -126,6 +133,8 @@ def record_quiz_result(
     ----------
     user_id:
         Identifier for the user.
+    user_name:
+        Display name for the user.
     score:
         Numerical quiz score.
     details:
@@ -146,13 +155,14 @@ def record_quiz_result(
 
     result = QuizResult(
         user_id=user_id,
+        user_name=user_name,
         score=score,
         answers=answers,
         metadata=metadata,
         timestamp=datetime.utcnow(),
     )
 
-    _append_answers_csv(DEFAULT_CSV_PATH, user_id, answers)
+    _append_answers_csv(DEFAULT_CSV_PATH, user_id, user_name, answers)
 
     lock = FileLock(str(path) + LOCK_SUFFIX)
     with lock:

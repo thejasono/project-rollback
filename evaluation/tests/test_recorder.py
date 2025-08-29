@@ -14,6 +14,7 @@ def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     recorder.record_interaction("u1", "click", {"page": "home"}, path=path)
     recorder.record_quiz_result(
         "u1",
+        "Alice",
         0.8,
         {
             "answers": [{"question_id": "q1", "selected_option": "A"}],
@@ -26,6 +27,7 @@ def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     assert data["interactions"][0]["user_id"] == "u1"
     assert data["interactions"][0]["metadata"] == {"page": "home"}
     assert data["quiz_results"][0]["score"] == 0.8
+    assert data["quiz_results"][0]["user_name"] == "Alice"
     assert data["quiz_results"][0]["metadata"] == {"extra": "info"}
     assert data["quiz_results"][0]["answers"][0]["question_id"] == "q1"
 

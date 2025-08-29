@@ -215,7 +215,8 @@ def quiz_handler():
     score = sum(1 for r in results if r['correct'])
 
     try:
-        record_quiz_result(user_id, score, {'answers': results})
+        user_name = data.get('user_name', user_id)
+        record_quiz_result(user_id, user_name, score, {'answers': results})
     except Exception:
         return jsonify({'status': 'error', 'message': 'failed to record result'}), 500
 

@@ -19,6 +19,7 @@ class QuizResult(BaseModel):
     """Schema for stored quiz results."""
 
     user_id: str
+    user_name: str
     score: float
     answers: List[QuizAnswer]
     timestamp: datetime = Field(default_factory=datetime.utcnow)
