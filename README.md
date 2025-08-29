@@ -5,7 +5,7 @@ A multi-service application for exploring portfolio-optimization concepts with a
 
 ## Problem Statement
 
-`portfolio-optimizer` is an educational sandbox that helps new investors explore how different portfolio strategies alter risk and return. Users can upload sample or custom data, run several optimization algorithms, and interpret the results with help from an integrated AI chatbot. The dashboard, forms, and chatbot support experimentation and do not provide financial advice or automated trading. The core goal is to enable retail investors to self‑educate on portfolio construction techniques so they can confidently design and assess a simple diversified portfolio.
+`portfolio-optimizer` is an educational sandbox that helps new investors explore how different portfolio strategies alter risk and return. The interface automatically loads a normalized sample dataset (`normalized_mock_portfolio.csv`) so learners can begin experimenting immediately. Try the core strategies—mean-variance, max Sharpe, and risk parity—to see how each reshapes the portfolio. Users can still upload custom data, run optimization algorithms, and interpret the results with help from an integrated AI chatbot. The dashboard, forms, and chatbot support experimentation and do not provide financial advice or automated trading. The core goal is to enable retail investors to self‑educate on portfolio construction techniques so they can confidently design and assess a simple diversified portfolio.
 
 How do mean-variance, max Sharpe, and risk parity strategies change expected return, volatility, and Sharpe ratio compared with an equal-weight portfolio?
 
@@ -26,7 +26,7 @@ equal-weight portfolio.
 1. Run at least two of the strategies—mean-variance, max Sharpe, or risk parity—on the sample dataset.
 2. Record each strategy's expected return, volatility, and Sharpe ratio relative to an equal-weight baseline.
 3. Describe in one sentence how each strategy changes your portfolio's risk and return.
-4. Complete a three-question survey (results stored in the [evaluation](evaluation/README.md) module) rating your understanding on a 1–5 scale.
+4. Complete a three-question survey (results stored in the [evaluation](evaluation) module) rating your understanding on a 1–5 scale.
 
 
 ## Architecture

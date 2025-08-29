@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import CSVUpload from "./components/CsvUpload.jsx";
+import UploadForm from "./components/UploadForm.jsx";
 import StrategySelector from "./components/StrategySelector.jsx";
 import StrategyForm from "./components/StrategyForm.jsx";
 import AllocationPie from "./components/AllocationPie.jsx";
@@ -139,7 +139,7 @@ export default function App() {
       <IntroBanner />
       <LearningObjectives />
       <PostSessionSurvey />
-      <CSVUpload onUploaded={setNormalizedPath} />
+      <UploadForm onUploaded={setNormalizedPath} />
       <div className="mb-3" style={{ maxWidth: "300px" }}>
         <StrategySelector
           value={selectedStrategy}
