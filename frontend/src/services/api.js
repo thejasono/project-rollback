@@ -1,7 +1,9 @@
 import axios from "axios";
 
+// Default to local engine when VITE_ENGINE_URL is not provided so
+// sample uploads work during development without extra config.
 const engineApi = axios.create({
-  baseURL: import.meta.env.VITE_ENGINE_URL
+  baseURL: import.meta.env.VITE_ENGINE_URL || "http://localhost:5000"
 });
 
 export async function uploadCSV(file) {
