@@ -27,12 +27,16 @@ def test_record_functions_write_expected_structure(tmp_path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["interactions"][0]["user_id"] == "u1"
     assert data["interactions"][0]["metadata"] == {"page": "home"}
-    assert data["quiz_results"][0]["score"] == 0.8
-    assert data["quiz_results"][0]["user_name"] == "Alice"
-    assert data["quiz_results"][0]["metadata"] == {"extra": "info"}
-    assert data["quiz_results"][0]["answers"][0]["question_id"] == "q1"
+
+    result = data["quiz_results"][0]
+    assert result["score"] == 0.8
+    assert "user_name" in result and result["user_name"] == "Alice"
+    assert "timestamp" in result
+    assert result["metadata"] == {"extra": "info"}
+    assert result["answers"][0]["question_id"] == "q1"
+
     # Ensure the timestamp is in ISO format
-    datetime.fromisoformat(data["quiz_results"][0]["timestamp"])
+    datetime.fromisoformat(result["timestamp"])
 
     # Ensure load_scores can parse the recorded results
     assert load_scores(path) == [0.8]
