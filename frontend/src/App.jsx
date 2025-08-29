@@ -17,6 +17,7 @@ import LearningObjectives from "./components/LearningObjectives.jsx";
 import PostSessionSurvey from "./components/PostSessionSurvey.jsx";
 import { toDrawdown } from "./utils/metrics.js";
 import { runOptimization } from "./services/api.js";
+import { useExplorationProgress } from "./components/ExplorationProgress.jsx";
 
 function normalizePercent(value) {
   const num = Number(value);
@@ -44,6 +45,7 @@ export default function App() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [rollingWindow, setRollingWindow] = useState(63);
   const navigate = useNavigate();
+  const { recordRun, meetsThresholds } = useExplorationProgress();
 
   useEffect(() => {
     if (
@@ -129,6 +131,7 @@ export default function App() {
       setRiskContribAfter(normalizeObject(data.risk_contrib_after));
       setCumulative(cumulative);
       setCorrelation(data.correlation || null);
+      recordRun(strategy);
     } catch (err) {
       console.error("Optimization failed", err);
     }
@@ -204,7 +207,13 @@ export default function App() {
       )}
       <LearningAssistantPanel />
       <div className="my-4 text-center">
-        <button className="btn btn-secondary" onClick={() => navigate("/quiz")}>Take Quiz</button>
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate("/quiz")}
+          disabled={!meetsThresholds}
+        >
+          Take Quiz
+        </button>
       </div>
     </div>
   );

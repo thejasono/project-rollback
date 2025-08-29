@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Tooltip } from "bootstrap";
+import { useExplorationProgress } from "./ExplorationProgress.jsx";
 
 export default function ChartCard({
   title,
@@ -10,6 +11,7 @@ export default function ChartCard({
   children,
 }) {
   const infoRef = useRef(null);
+  const { recordChart } = useExplorationProgress();
 
   useEffect(() => {
     if (infoRef.current) {
@@ -17,6 +19,10 @@ export default function ChartCard({
       return () => tooltip.dispose();
     }
   }, []);
+
+  useEffect(() => {
+    recordChart(title);
+  }, [recordChart, title]);
 
   return (
     <div className="card h-100">
