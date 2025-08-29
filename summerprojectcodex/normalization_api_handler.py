@@ -41,9 +41,13 @@ def handle_normalization(file):
                 "message": "File normalized",
                 "output_path": output_path
             }, 200
-
     except Exception as e:
         return {
             "status": "error",
             "message": str(e)
         }, 500
+    finally:
+        try:
+            os.remove(input_path)
+        except OSError:
+            pass

@@ -131,3 +131,22 @@ def test_optimize_portfolio_black_litterman(monkeypatch):
     assert called.get("bl")
     assert w["A"] == 0.6
     assert "bl_returns" in perf
+
+
+def test_optimize_from_file_returns_dict_weights(monkeypatch, tmp_path):
+    normalized = tmp_path / "norm.csv"
+    normalized.write_text("ticker,quantity,price\nAAPL,1,1\nMSFT,1,1\n")
+
+    price_csv = Path(__file__).resolve().parents[1] / "data" / "weekly_prices.csv"
+
+    def fake_optimize_portfolio(mu, S, settings=None):
+        return np.array([0.2, 0.8]), {}
+
+    def fake_frontier(mu, S, **kwargs):
+        return []
+
+    monkeypatch.setattr(optimizer, "optimize_portfolio", fake_optimize_portfolio)
+    monkeypatch.setattr(optimizer, "generate_efficient_frontier", fake_frontier)
+
+    result = optimizer.optimize_from_file(str(normalized), price_csv_path=str(price_csv))
+    assert result["optimized_weights"] == {"AAPL": 0.2, "MSFT": 0.8}

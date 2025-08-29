@@ -130,7 +130,18 @@ def optimize_portfolio():
             settings.market_weights = pd.Series(mw)
         views = data.get("views")
         if views:
-            settings.views = pd.Series(views)
+            if isinstance(views, list):
+                rows = []
+                for item in views:
+                    tickers = item.get("tickers", [])
+                    weights = item.get("weights", [])
+                    view_val = item.get("view")
+                    row = {t: w for t, w in zip(tickers, weights)}
+                    row["view"] = view_val
+                    rows.append(row)
+                settings.views = pd.DataFrame(rows)
+            else:
+                settings.views = pd.Series(views)
         conf = data.get("confidences")
         if conf:
             settings.confidences = pd.Series(conf)

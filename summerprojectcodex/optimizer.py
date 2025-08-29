@@ -171,7 +171,14 @@ def optimize_from_file(
                 allow_shorting=settings.allow_shorting,
             )
 
-        cleaned_weights = weights if isinstance(weights, dict) else weights
+        if isinstance(weights, dict):
+            cleaned_weights = weights
+        elif isinstance(weights, pd.Series):
+            cleaned_weights = weights.to_dict()
+        elif isinstance(weights, (list, np.ndarray)):
+            cleaned_weights = dict(zip(tickers, list(weights)))
+        else:
+            cleaned_weights = dict(weights)
 
         # Step 5: Compare to current weights
         current_weights = dict(zip(df['ticker'], df['weight']))
