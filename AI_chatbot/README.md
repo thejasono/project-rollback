@@ -38,4 +38,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 python server.py
 ```
-The server exposes a `/health` endpoint and a `/answer` endpoint for asking questions. If the model cannot be found, responses will be empty strings.
+The server exposes a `/health` endpoint and a `/chat` endpoint for asking questions. The `/chat` endpoint expects a JSON payload with a `message` field and returns a JSON reply. For example:
+
+```bash
+curl -X POST http://localhost:8000/chat \
+     -H "Content-Type: application/json" \
+     -d '{"message": "What is 2+2?"}'
+```
+
+If the model cannot be found, responses will be empty strings.
