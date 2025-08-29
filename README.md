@@ -5,15 +5,22 @@ A multi-service application for exploring portfolio-optimization concepts with a
 
 ## Problem Statement
 
-Users can play with sample portfolio data, adjust allocations and other inputs through the dashboard forms, and study how risk and return metrics respond. The dashboard, forms, and integrated chatbot all support this hands-on exploration. This application is an educational sandbox, not an automatic optimizer or advisory tool.
+`portfolio-optimizer` is an educational sandbox that helps new investors explore how different portfolio strategies alter risk and return. Instead of recommending allocations, it lets users upload sample or custom data, run several optimization algorithms, and interpret the results with help from an integrated AI chatbot. The core goal is to enable retail investors to self‑educate on portfolio construction techniques so they can confidently design and assess a simple diversified portfolio.
 
-## Problem Statement
+## Project Objectives
 
-Portfolio optimization involves selecting asset weights that balance risk and return under various constraints. New investors often lack tools to experiment with strategies and see how decisions affect performance. This project provides an educational environment where users can upload sample data, run optimization algorithms, and interpret the results. The dashboard surfaces portfolio metrics, the configuration forms gather inputs, and the chatbot answers questions so learners can understand the system objectives and trade-offs.
+1. Provide an interactive dashboard for uploading data and visualizing portfolio metrics.
+2. Offer configurable strategies (mean‑variance, max Sharpe, risk parity, Sortino, Black–Litterman).
+3. Include an AI chatbot that answers questions about algorithms, metrics, and financial terms.
+4. Support containerized or manual deployment so learners can run services together or separately.
 
-## Problem Statement
+## Learning Goals (Measurable Outcomes)
 
-Portfolio optimization involves selecting asset allocations that balance expected return against risk under realistic constraints. Commercial robo‑advisors and broker dashboards often pursue optimal weights behind closed doors, offering little transparency or opportunity for experimentation. This project fills that gap by pairing state‑of‑the‑art open‑source optimizers with an interactive sandbox. Users can upload sample data, adjust assumptions, and observe how mean‑variance, maximum Sharpe, and risk‑parity models respond. The dashboard surfaces portfolio metrics, the configuration forms gather hypotheses, and a chatbot powered by a pre-trained Mistral model explains each step so learners can critically evaluate methodology and trade‑offs. Results are illustrative and intended solely for education.
+- Run mean‑variance optimization and observe at least a 20 % reduction in portfolio variance versus starting weights.
+- Improve the Sharpe ratio by at least 0.05 using the Max Sharpe strategy.
+- Balance asset risk contributions within 5 % of each other using the Risk Parity strategy.
+- Execute one advanced strategy (Sortino or Black–Litterman) and interpret its allocation.
+- Use the chatbot to answer five questions about portfolio metrics or optimization steps.
 
 ## Architecture
 
