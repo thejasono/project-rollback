@@ -38,12 +38,14 @@ QUIZ_QUESTIONS = [
         "question": "Which metric measures portfolio volatility?",
         "options": ["Sharpe ratio", "Standard deviation", "Alpha"],
         "correct": 1,
+        "explanation": "Standard deviation quantifies how much returns vary, making it a common measure of volatility.",
     },
     {
         "id": "sharpe_meaning",
         "question": "What does a higher Sharpe ratio indicate?",
         "options": ["Better risk-adjusted return", "More diversification", "Lower returns"],
         "correct": 0,
+        "explanation": "A higher Sharpe ratio means an investment earns more return per unit of risk.",
     },
 ]
 
@@ -161,7 +163,7 @@ def optimize_portfolio():
 def quiz_handler():
     if request.method == 'GET':
         public_questions = [
-            {k: v for k, v in q.items() if k != 'correct'} for q in QUIZ_QUESTIONS
+            {k: v for k, v in q.items() if k not in ('correct', 'explanation')} for q in QUIZ_QUESTIONS
         ]
         return jsonify({'questions': public_questions}), 200
 
@@ -194,17 +196,30 @@ def quiz_handler():
     correct_lookup = {
         q['id']: q['options'][q['correct']] for q in QUIZ_QUESTIONS
     }
-    score = sum(
-        1 for ans in validated
-        if ans['selected_option'] == correct_lookup.get(ans['question_id'])
-    )
+    explanation_lookup = {
+        q['id']: q.get('explanation', '') for q in QUIZ_QUESTIONS
+    }
+    results = []
+    for ans in validated:
+        qid = ans['question_id']
+        selected = ans['selected_option']
+        correct_answer = correct_lookup.get(qid)
+        is_correct = selected == correct_answer
+        results.append({
+            'question_id': qid,
+            'selected_option': selected,
+            'correct_answer': correct_answer,
+            'correct': is_correct,
+            'explanation': explanation_lookup.get(qid, ''),
+        })
+    score = sum(1 for r in results if r['correct'])
 
     try:
-        record_quiz_result(user_id, score, {'answers': validated})
+        record_quiz_result(user_id, score, {'answers': results})
     except Exception:
         return jsonify({'status': 'error', 'message': 'failed to record result'}), 500
 
-    return jsonify({'status': 'success', 'score': score}), 200
+    return jsonify({'status': 'success', 'score': score, 'results': results}), 200
 
 
 @app.route('/evaluation/export', methods=['GET'])
