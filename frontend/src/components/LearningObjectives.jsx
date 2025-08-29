@@ -9,20 +9,29 @@ export default function LearningObjectives() {
           forms, and chatbot support experimentation and do not provide financial
           advice or automated trading.
         </p>
-        <p className="card-text">
-          How do different portfolio optimization strategies adjust risk and
-          return?
+        <p className="card-text mb-3">
+          How do mean-variance, max Sharpe, and risk parity strategies change
+          expected return, volatility, and Sharpe ratio compared with an
+          equal-weight portfolio?
         </p>
         <h5 className="card-title mt-3">Learning Objectives</h5>
+        <p>
+          By the end of this session, you'll understand what these classical
+          strategies are and how they affect your portfolio's risk and return.
+        </p>
         <ul className="mb-0">
+          <li>Run at least two of the listed strategies on the sample dataset.</li>
           <li>
-            Gain a better understanding of classical optimization algorithms by
-            experimenting with mock data.
+            Record each strategy's expected return and volatility and note the
+            highest Sharpe ratio.
           </li>
-          <li>Describe how each strategy influences portfolio risk and return.</li>
           <li>
-            After a session, complete a short survey to answer questions and give
-            feedback so learning can be measured.
+            Describe in one sentence how each strategy changes your portfolio's
+            risk and return.
+          </li>
+          <li>
+            Complete a three-question survey rating your understanding on a 1–5
+            scale.
           </li>
         </ul>
       </div>

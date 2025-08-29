@@ -5,7 +5,9 @@ A multi-service application for exploring portfolio-optimization concepts with a
 
 ## Problem Statement
 
-`portfolio-optimizer` is an educational sandbox that helps new investors explore how different portfolio strategies alter risk and return. Instead of recommending allocations, it lets users upload sample or custom data, run several optimization algorithms, and interpret the results with help from an integrated AI chatbot. The core goal is to enable retail investors to self‑educate on portfolio construction techniques so they can confidently design and assess a simple diversified portfolio.
+`portfolio-optimizer` is an educational sandbox that helps new investors explore how different portfolio strategies alter risk and return. Users can upload sample or custom data, run several optimization algorithms, and interpret the results with help from an integrated AI chatbot. The dashboard, forms, and chatbot support experimentation and do not provide financial advice or automated trading. The core goal is to enable retail investors to self‑educate on portfolio construction techniques so they can confidently design and assess a simple diversified portfolio.
+
+How do mean-variance, max Sharpe, and risk parity strategies change expected return, volatility, and Sharpe ratio compared with an equal-weight portfolio?
 
 ## Project Objectives
 
@@ -14,13 +16,16 @@ A multi-service application for exploring portfolio-optimization concepts with a
 3. Include an AI chatbot that answers questions about algorithms, metrics, and financial terms.
 4. Support containerized or manual deployment so learners can run services together or separately.
 
-## Learning Goals (Measurable Outcomes)
+## Learning Objectives (Measurable Outcomes)
 
-- Run mean‑variance optimization and observe at least a 20 % reduction in portfolio variance versus starting weights.
-- Improve the Sharpe ratio by at least 0.05 using the Max Sharpe strategy.
-- Balance asset risk contributions within 5 % of each other using the Risk Parity strategy.
-- Execute one advanced strategy (Sortino or Black–Litterman) and interpret its allocation.
-- Use the chatbot to answer five questions about portfolio metrics or optimization steps.
+By the end of a session, you'll understand what mean-variance, max Sharpe, and
+risk parity strategies are and how they affect your portfolio's risk and
+return.
+
+1. Run at least two of the listed strategies (mean-variance, max Sharpe, risk parity) on the sample dataset.
+2. Record each strategy's expected return and volatility and note the highest Sharpe ratio.
+3. Describe in one sentence how each strategy changes your portfolio's risk and return.
+4. Complete a three-question survey rating your understanding on a 1–5 scale.
 
 ## Architecture
 
