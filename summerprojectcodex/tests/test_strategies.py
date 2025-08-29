@@ -1,4 +1,5 @@
 import pandas as pd
+from pathlib import Path
 from pypfopt import expected_returns, risk_models
 
 from strategies import (
@@ -47,6 +48,7 @@ def test_generate_efficient_frontier():
 
 from strategies import optimize_risk_parity, optimize_sortino_ratio, optimize_black_litterman
 import numpy as np
+from optimizer import optimize_from_file, OptimizationSettings
 
 
 def test_optimize_risk_parity_basic():
@@ -114,3 +116,25 @@ def test_black_litterman_missing_views_confidences():
     w, perf = optimize_black_litterman(market_weights, S, views=None, confidences=None)
     assert isinstance(w, dict)
     assert "bl_returns" in perf
+
+
+def test_optimize_from_file_confidences_only(tmp_path):
+    normalized_csv = tmp_path / "norm.csv"
+    normalized_csv.write_text("ticker,quantity,price\nAAPL,1,1\nMSFT,1,1\n")
+
+    conf = pd.Series({"AAPL": 0.6, "MSFT": 0.4})
+    settings = OptimizationSettings(method="black_litterman", confidences=conf)
+
+    price_csv = Path(__file__).resolve().parent.parent / "data" / "weekly_prices.csv"
+    result = optimize_from_file(str(normalized_csv), price_csv_path=str(price_csv), settings=settings)
+    assert result["status"] == "success"
+    assert set(result["optimized_weights"]).issuperset({"AAPL", "MSFT"})
+
+    price_data = pd.read_csv('data/weekly_prices.csv', index_col='Date', parse_dates=True)
+    price_data = price_data[["AAPL", "MSFT"]].loc["2023-01-01":"2024-01-01"]
+    mu_expected = expected_returns.mean_historical_return(price_data)
+    pd.testing.assert_series_equal(settings.views.sort_index(), mu_expected.sort_index())
+    pd.testing.assert_series_equal(
+        settings.market_weights.sort_index(),
+        pd.Series(1 / len(mu_expected), index=mu_expected.index).sort_index(),
+    )
