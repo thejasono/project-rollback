@@ -12,10 +12,11 @@ scores to `evaluation_results.json`:
 from evaluation import record_interaction, record_quiz_result
 
 record_interaction("user1", "viewed_tutorial")
-record_quiz_result("user1", 0.8, {"question": "risk metric"})
+record_quiz_result("user1", "Alice", 0.8, {"question": "risk metric"})
 
 {
   "user_id": "user1",
+  "user_name": "Alice",
   "score": 0.8,
   "answers": [
     { "question_id": "q1", "selected_option": "a" }
