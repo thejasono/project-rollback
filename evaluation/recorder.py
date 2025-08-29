@@ -8,6 +8,7 @@ from json import JSONDecodeError
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
+import csv
 
 from filelock import FileLock
 
@@ -17,6 +18,12 @@ DEFAULT_PATH = Path(
     os.getenv(
         "EVALUATION_RESULTS_PATH",
         Path(__file__).resolve().parent / "evaluation_results.json",
+    )
+).resolve()
+DEFAULT_CSV_PATH = Path(
+    os.getenv(
+        "EVALUATION_ANSWERS_CSV_PATH",
+        Path(__file__).resolve().parent / "evaluation_answers.csv",
     )
 ).resolve()
 
@@ -41,6 +48,37 @@ def _load(path: Path) -> Dict[str, List[Dict[str, Any]]]:
 def _save(path: Path, data: Dict[str, List[Dict[str, Any]]]) -> None:
     with path.open("w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
+
+
+def _append_answers_csv(path: Path, user_id: str, answers: List[QuizAnswer]) -> None:
+    """Append quiz answers to a CSV file.
+
+    Parameters
+    ----------
+    path:
+        Destination CSV file.
+    user_id:
+        Identifier for the user associated with the answers.
+    answers:
+        List of answers to record.
+    """
+    lock = FileLock(str(path) + LOCK_SUFFIX)
+    with lock:
+        is_new = not path.exists()
+        with path.open("a", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(
+                fh, fieldnames=["user_id", "question_id", "selected_option"]
+            )
+            if is_new:
+                writer.writeheader()
+            for ans in answers:
+                writer.writerow(
+                    {
+                        "user_id": user_id,
+                        "question_id": ans.question_id,
+                        "selected_option": ans.selected_option,
+                    }
+                )
 
 
 def record_interaction(
@@ -113,6 +151,8 @@ def record_quiz_result(
         metadata=metadata,
         timestamp=datetime.utcnow(),
     )
+
+    _append_answers_csv(DEFAULT_CSV_PATH, user_id, answers)
 
     lock = FileLock(str(path) + LOCK_SUFFIX)
     with lock:
