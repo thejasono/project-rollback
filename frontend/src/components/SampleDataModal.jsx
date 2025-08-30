@@ -12,7 +12,7 @@ export default function SampleDataModal({ show, onClose, rows }) {
             <h5 className="modal-title">Sample Data Preview</h5>
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
-          <div className="modal-body">
+          <div className="modal-body" style={{ maxHeight: "70vh", overflowY: "auto" }}>
             <table className="table table-sm">
               <thead>
                 <tr>

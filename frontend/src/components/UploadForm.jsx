@@ -2,10 +2,7 @@ import { useState } from "react";
 import { uploadCSV } from "../services/api.js";
 import SampleDataModal from "./SampleDataModal.jsx";
 
-// Paths to bundled sample data. `SAMPLE_RAW_PATH` is the unnormalized
-// portfolio used for upload, while `SAMPLE_NORMALIZED_PATH` previews the
-// normalized file learners will ultimately work with.
-const SAMPLE_RAW_PATH = `${import.meta.env.BASE_URL}data/mock_portfolio.csv`;
+// Path to the bundled normalized sample portfolio used for both upload and preview.
 const SAMPLE_NORMALIZED_PATH = `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`;
 
 export default function UploadForm({ onUploaded }) {
@@ -21,9 +18,9 @@ export default function UploadForm({ onUploaded }) {
 
   async function handleUpload() {
     try {
-      const text = await fetchSampleText(SAMPLE_RAW_PATH);
+      const text = await fetchSampleText(SAMPLE_NORMALIZED_PATH);
       const blob = new Blob([text], { type: "text/csv" });
-      const file = new File([blob], "mock_portfolio.csv", {
+      const file = new File([blob], "normalized_mock_portfolio.csv", {
         type: "text/csv",
       });
       const res = await uploadCSV(file);
@@ -40,7 +37,7 @@ export default function UploadForm({ onUploaded }) {
   async function handleViewSample() {
     try {
       const text = await fetchSampleText(SAMPLE_NORMALIZED_PATH);
-      const lines = text.trim().split(/\r?\n/).slice(0, 6);
+      const lines = text.trim().split(/\r?\n/);
       const parsed = lines.map((line) => line.split(","));
       setRows(parsed);
       setShowModal(true);
