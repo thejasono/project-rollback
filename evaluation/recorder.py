@@ -12,7 +12,12 @@ import csv
 
 from filelock import FileLock
 
-from .schemas import QuizAnswer, QuizResult, SUSResult, LikertRating
+from .schemas import (
+    LegacyQuizAnswer as QuizAnswer,
+    LegacyQuizResult as QuizResult,
+    SUSResult,
+    LikertRating,
+)
 from .sus import calculate_sus_score
 
 DEFAULT_PATH = Path(
