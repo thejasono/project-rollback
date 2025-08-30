@@ -1,6 +1,7 @@
 import app as app_module
 
 
+
 def test_quiz_route(monkeypatch):
     client = app_module.app.test_client()
 
@@ -10,6 +11,7 @@ def test_quiz_route(monkeypatch):
     resp = client.get('/quiz')
     assert resp.status_code == 200
     assert 'questions' in resp.get_json()
+
 
     # prevent writing to disk during test
     monkeypatch.setattr(app_module, 'record_quiz_result', lambda *args, **kwargs: None)

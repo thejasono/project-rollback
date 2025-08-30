@@ -160,6 +160,7 @@ def optimize_portfolio():
 
 
 # Canonical quiz endpoint
+
 @app.route('/quiz', methods=['GET', 'POST'])
 def quiz_handler():
     if request.method == 'GET':
