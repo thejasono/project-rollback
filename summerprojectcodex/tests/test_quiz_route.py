@@ -1,15 +1,17 @@
 import app as app_module
 
 
-def test_quiz_alias_route(monkeypatch):
+
+def test_quiz_route(monkeypatch):
     client = app_module.app.test_client()
 
-    resp_eval = client.get('/evaluation/quiz')
-    resp_alias = client.get('/quiz')
+    # ensure legacy path is removed in favor of /quiz
+    assert client.get('/evaluation/quiz').status_code == 404
 
-    assert resp_eval.status_code == 200
-    assert resp_alias.status_code == 200
-    assert resp_eval.get_json() == resp_alias.get_json()
+    resp = client.get('/quiz')
+    assert resp.status_code == 200
+    assert 'questions' in resp.get_json()
+
 
     # prevent writing to disk during test
     monkeypatch.setattr(app_module, 'record_quiz_result', lambda *args, **kwargs: None)

@@ -159,7 +159,8 @@ def optimize_portfolio():
     return jsonify(results), 200
 
 
-@app.route('/evaluation/quiz', methods=['GET', 'POST'])
+# Canonical quiz endpoint
+
 @app.route('/quiz', methods=['GET', 'POST'])
 def quiz_handler():
     if request.method == 'GET':
