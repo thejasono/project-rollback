@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function IntroBanner() {
   return (
     <div className="alert alert-info mb-4">
@@ -24,6 +26,11 @@ export default function IntroBanner() {
           provide feedback.
         </li>
       </ul>
+      <div className="mt-3">
+        <Link to="/quiz" className="btn btn-success">
+          Take the Quiz
+        </Link>
+      </div>
     </div>
   );
 }

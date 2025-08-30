@@ -2,8 +2,13 @@ import { useState } from "react";
 import { uploadCSV } from "../services/api.js";
 import SampleDataModal from "./SampleDataModal.jsx";
 
-// Path to the bundled normalized sample portfolio used for both upload and preview.
-const SAMPLE_NORMALIZED_PATH = `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`;
+// Path to the bundled normalized sample portfolio used for both upload and
+// preview.  Resolve it against the current origin so `fetch` receives an
+// absolute URL regardless of deployment base paths.
+const SAMPLE_NORMALIZED_PATH = new URL(
+  `${import.meta.env.BASE_URL}data/normalized_mock_portfolio.csv`,
+  window.location.origin
+).toString();
 
 export default function UploadForm({ onUploaded }) {
   const [message, setMessage] = useState("");

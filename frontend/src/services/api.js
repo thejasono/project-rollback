@@ -1,9 +1,18 @@
 import axios from "axios";
 
-// Default to local engine when VITE_ENGINE_URL is not provided so
-// sample uploads work during development without extra config.
+// Determine a sensible default API base URL.  When developing locally the
+// frontend typically runs on a different port than the backend, so we retain
+// the original `http://localhost:5000` default.  In all other environments we
+// fall back to the current origin so deployments work without additional
+// configuration.
+const isLocalhost =
+  typeof window !== "undefined" &&
+  /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+const defaultBase = isLocalhost ? "http://localhost:5000" : window.location.origin;
+
 const engineApi = axios.create({
-  baseURL: import.meta.env.VITE_ENGINE_URL || "http://localhost:5000"
+  baseURL: import.meta.env.VITE_ENGINE_URL || defaultBase,
 });
 
 export async function uploadCSV(file) {
