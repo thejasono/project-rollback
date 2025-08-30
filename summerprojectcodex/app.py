@@ -160,6 +160,7 @@ def optimize_portfolio():
 
 
 @app.route('/evaluation/quiz', methods=['GET', 'POST'])
+@app.route('/quiz', methods=['GET', 'POST'])
 def quiz_handler():
     if request.method == 'GET':
         public_questions = [
