@@ -6,7 +6,8 @@ COPY summerprojectcodex/requirements.txt requirements.txt
 RUN apt-get update \
     && apt-get install -y build-essential libatlas-base-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --default-timeout=300 --retries=5 -r requirements.txt
+    && pip install --default-timeout=300 --retries=5 -r requirements.txt \
+    && pip install filelock==3.16.0
 
 
 # Copy application source and accompanying resources
